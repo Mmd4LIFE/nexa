@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, get_optional_user, require_onboarded
+from app.core.limits import MAX_ANON_MESSAGE
 from app.core.security import hash_token
 from app.db.session import get_db
 from app.models.identity import User
@@ -28,12 +29,12 @@ router = APIRouter()
 
 
 class PublicMessageIn(BaseModel):
-    body: str = Field(min_length=1, max_length=2000)
-    session_token: str | None = None
+    body: str = Field(min_length=1, max_length=MAX_ANON_MESSAGE)
+    session_token: str | None = Field(default=None, max_length=200)
 
 
 class SessionMessageIn(BaseModel):
-    body: str = Field(min_length=1, max_length=2000)
+    body: str = Field(min_length=1, max_length=MAX_ANON_MESSAGE)
 
 
 class RevealIn(BaseModel):

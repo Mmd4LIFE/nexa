@@ -3,9 +3,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, get_optional_user, require_onboarded
+from app.core.limits import MAX_BIO, MAX_CITY, MAX_COMPANY, MAX_HEADLINE, MAX_INTERESTS, MAX_OCCUPATION, MAX_PERSON_NAME, MAX_PUBLIC_NAME
 from app.db.session import get_db
 from app.models.enums import DiscoveryAvailability, Gender, IdentityType
 from app.models.identity import User
+from app.services.uploads import enforce_upload_rate, read_upload
 from app.services.identity import serialize_me, update_settings
 from app.services.media import signed_url
 from app.services.profiles import (
@@ -21,20 +23,20 @@ router = APIRouter()
 
 
 class ProfilePatch(BaseModel):
-    public_name: str | None = Field(default=None, max_length=80)
+    public_name: str | None = Field(default=None, max_length=MAX_PUBLIC_NAME)
     identity_type: IdentityType | None = None
-    first_name: str | None = None
-    last_name: str | None = None
-    headline: str | None = Field(default=None, max_length=140)
-    bio: str | None = Field(default=None, max_length=1500)
-    occupation: str | None = None
-    company: str | None = None
-    city: str | None = None
+    first_name: str | None = Field(default=None, max_length=MAX_PERSON_NAME)
+    last_name: str | None = Field(default=None, max_length=MAX_PERSON_NAME)
+    headline: str | None = Field(default=None, max_length=MAX_HEADLINE)
+    bio: str | None = Field(default=None, max_length=MAX_BIO)
+    occupation: str | None = Field(default=None, max_length=MAX_OCCUPATION)
+    company: str | None = Field(default=None, max_length=MAX_COMPANY)
+    city: str | None = Field(default=None, max_length=MAX_CITY)
     gender: Gender | None = None
 
 
 class InterestsIn(BaseModel):
-    interest_ids: list[str]
+    interest_ids: list[str] = Field(max_length=MAX_INTERESTS)
 
 
 class SettingsIn(BaseModel):
@@ -96,7 +98,8 @@ async def upload_media(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    data = await file.read()
+    await enforce_upload_rate(user.id)
+    data = await read_upload(file)
     media = await add_profile_media(db, user, data, file.content_type or "image/jpeg", make_primary=True)
     return {
         "id": media.id,

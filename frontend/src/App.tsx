@@ -55,13 +55,19 @@ export default function App() {
     );
   }
 
-  const showNav = me?.onboarding_completed && location.pathname.startsWith("/app");
+  const inThread = /^\/app\/(chats|anonymous)\/[^/]+/.test(location.pathname);
+  const showNav = Boolean(me?.onboarding_completed && location.pathname.startsWith("/app") && !inThread);
 
   return (
     <div className="min-h-dvh bg-ink-950">
       <Routes>
         <Route path="/" element={me?.onboarding_completed ? <Navigate to="/app/home" /> : me ? <Navigate to="/onboarding" /> : <WelcomePage />} />
-        <Route path="/onboarding" element={me ? <OnboardingPage /> : <Navigate to="/" />} />
+        <Route
+          path="/onboarding"
+          element={
+            !me ? <Navigate to="/" /> : me.onboarding_completed ? <Navigate to="/app/home" replace /> : <OnboardingPage />
+          }
+        />
         <Route path="/app/home" element={<Guard><HomePage /></Guard>} />
         <Route path="/app/explore" element={<Guard><ExplorePage /></Guard>} />
         <Route path="/app/network" element={<Guard><NetworkPage /></Guard>} />

@@ -2,16 +2,19 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, Screen } from "@/components/ui";
 import { api } from "@/lib/api";
+import { formatChatListTime } from "@/lib/time";
+import { useStore } from "@/store";
 
 type Conv = {
   id: string;
   unread_count: number;
-  last_message: { body: string; created_at: string } | null;
+  last_message: { body: string; created_at: string; sender_id: string } | null;
   other: { id: string; public_name: string; photo_url: string | null };
 };
 type Anon = { id: string; last_message: string | null; unread_count: number; last_activity_at: string };
 
 export function ChatsPage() {
+  const me = useStore((s) => s.me);
   const [tab, setTab] = useState<"normal" | "anonymous">("normal");
   const [convs, setConvs] = useState<Conv[]>([]);
   const [anon, setAnon] = useState<Anon[]>([]);
@@ -22,41 +25,59 @@ export function ChatsPage() {
   }, []);
 
   return (
-    <Screen>
-      <h1 className="font-display text-3xl">Chats</h1>
-      <div className="mt-4 flex gap-2">
-        <button onClick={() => setTab("normal")} className={`rounded-full px-3 py-1 text-sm ${tab === "normal" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>Normal</button>
-        <button onClick={() => setTab("anonymous")} className={`rounded-full px-3 py-1 text-sm ${tab === "anonymous" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>Anonymous</button>
+    <Screen className="px-0">
+      <div className="px-4">
+        <h1 className="font-display text-3xl">Chats</h1>
+        <div className="mt-4 flex gap-2">
+          <button onClick={() => setTab("normal")} className={`rounded-full px-3 py-1 text-sm ${tab === "normal" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
+            Normal
+          </button>
+          <button onClick={() => setTab("anonymous")} className={`rounded-full px-3 py-1 text-sm ${tab === "anonymous" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
+            Anonymous
+          </button>
+        </div>
       </div>
       {tab === "normal" && (
-        <div className="mt-5 space-y-2">
-          {convs.map((c) => (
-            <Link key={c.id} to={`/app/chats/${c.id}`} className="flex items-center gap-3 rounded-2xl bg-ink-900 p-3">
-              <Avatar src={c.other.photo_url} name={c.other.public_name} className="h-12 w-12" />
-              <div className="flex-1">
-                <div className="flex justify-between">
-                  <span className="font-medium">{c.other.public_name}</span>
-                  {c.unread_count > 0 && <span className="rounded-full bg-bronze-500 px-2 text-xs text-ink-950">{c.unread_count}</span>}
+        <div className="mt-3">
+          {convs.map((c) => {
+            const mine = c.last_message?.sender_id === me?.id;
+            return (
+              <Link key={c.id} to={`/app/chats/${c.id}`} className="flex items-center gap-3 border-b border-white/5 px-4 py-3 hover:bg-white/[0.03]">
+                <Avatar src={c.other.photo_url} name={c.other.public_name} className="h-12 w-12 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-medium">{c.other.public_name}</span>
+                    <span className="shrink-0 text-[11px] text-white/35">{formatChatListTime(c.last_message?.created_at)}</span>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <p className={`min-w-0 flex-1 truncate text-sm ${c.unread_count ? "text-white/80" : "text-white/45"}`}>
+                      {c.last_message ? `${mine ? "You: " : ""}${c.last_message.body}` : "No messages yet"}
+                    </p>
+                    {c.unread_count > 0 && (
+                      <span className="min-w-5 rounded-full bg-bronze-500 px-1.5 text-center text-[11px] font-medium text-ink-950">
+                        {c.unread_count}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <p className="truncate text-sm text-white/45">{c.last_message?.body || "No messages yet"}</p>
-              </div>
-            </Link>
-          ))}
-          {convs.length === 0 && <p className="text-sm text-white/40">Normal chat opens after a mutual connection.</p>}
+              </Link>
+            );
+          })}
+          {convs.length === 0 && <p className="px-4 pt-6 text-sm text-white/40">Normal chat opens after a mutual connection.</p>}
         </div>
       )}
       {tab === "anonymous" && (
-        <div className="mt-5 space-y-2">
+        <div className="mt-3">
           {anon.map((s) => (
-            <Link key={s.id} to={`/app/anonymous/${s.id}`} className="block rounded-2xl bg-ink-900 p-4">
+            <Link key={s.id} to={`/app/anonymous/${s.id}`} className="block border-b border-white/5 px-4 py-3">
               <div className="flex justify-between text-sm">
                 <span className="text-bronze-400">Anonymous visitor</span>
-                {s.unread_count > 0 && <span className="text-bronze-400">{s.unread_count}</span>}
+                {s.unread_count > 0 && <span className="rounded-full bg-bronze-500 px-2 text-xs text-ink-950">{s.unread_count}</span>}
               </div>
               <p className="mt-1 truncate text-white/50">{s.last_message}</p>
             </Link>
           ))}
-          {anon.length === 0 && <p className="text-sm text-white/40">Share your anonymous link from Profile.</p>}
+          {anon.length === 0 && <p className="px-4 pt-6 text-sm text-white/40">Share your anonymous link from Profile.</p>}
         </div>
       )}
     </Screen>

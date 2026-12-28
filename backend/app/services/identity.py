@@ -168,16 +168,22 @@ async def complete_onboarding(db: AsyncSession, user: User, data: dict) -> User:
     if age < 18:
         raise AppError("You must be at least 18 years old", 400, "underage")
 
+    def _clean(value: str | None, limit: int) -> str | None:
+        if value is None:
+            return None
+        text = value.strip()[:limit]
+        return text or None
+
     user.identity_type = data["identity_type"]
-    user.public_name = data["public_name"].strip()
-    user.first_name = data.get("first_name")
-    user.last_name = data.get("last_name")
+    user.public_name = data["public_name"].strip()[:80]
+    user.first_name = _clean(data.get("first_name"), 80)
+    user.last_name = _clean(data.get("last_name"), 80)
     user.birth_date = birth
     user.gender = data.get("gender")
-    user.headline = data.get("headline")
-    user.occupation = data.get("occupation")
-    user.city = data.get("city")
-    user.bio = data.get("bio")
+    user.headline = _clean(data.get("headline"), 140)
+    user.occupation = _clean(data.get("occupation"), 140)
+    user.city = _clean(data.get("city"), 120)
+    user.bio = _clean(data.get("bio"), 1500)
     user.age_confirmed_at = utcnow()
     user.terms_accepted_at = utcnow()
     user.onboarding_completed = True
@@ -248,6 +254,7 @@ async def serialize_me(db: AsyncSession, user: User) -> dict:
             "city_filter": user.preferences.city_filter if user.preferences else user.city,
         },
         "photo_url": signed_url(photo.thumb_key or photo.storage_key) if photo else None,
+        "is_admin": bool(user.is_admin),
         "created_at": user.created_at.isoformat() if user.created_at else None,
     }
 

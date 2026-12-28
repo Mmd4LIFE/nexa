@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input, Screen } from "@/components/ui";
 import { api, clearToken } from "@/lib/api";
+import { MAX_UPLOAD_BYTES, prepareImage } from "@/lib/image";
 import { useStore } from "@/store";
 
 export function ProfilePage() {
@@ -59,14 +60,24 @@ export function ProfilePage() {
             <option value="HIDDEN">Hidden</option>
           </select>
         </label>
-        <input type="file" accept="image/*" onChange={async (e) => {
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async (e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file) return;
-          const body = new FormData();
-          body.append("file", file);
-          await api.post("/api/v1/profiles/media", body);
-          toast.success("Photo updated");
+          try {
+            if (file.size > MAX_UPLOAD_BYTES) throw new Error("Image must be under 5 MB");
+            const blob = await prepareImage(file);
+            const body = new FormData();
+            body.append("file", blob, "photo.jpg");
+            await api.post("/api/v1/profiles/media", body);
+            const me = await api.get("/api/v1/auth/me");
+            setMe(me as any);
+            toast.success("Photo updated");
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Upload failed");
+          }
         }} />
+        <p className="text-xs text-white/40">JPEG, PNG, or WebP · max 5 MB · saved at 1080px</p>
       </div>
       <div className="mt-4 flex gap-2">
         <Button variant="ghost" className="flex-1" onClick={async () => { await api.post("/api/v1/auth/logout"); clearToken(); setMe(null); }}>Log out</Button>

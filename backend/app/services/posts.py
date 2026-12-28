@@ -6,8 +6,8 @@ import json
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
+from app.core.limits import MAX_CAPTION, MAX_IMAGES_PER_POST
 from app.models.identity import User
 from app.models.social import Connection, Post, PostMedia, ProfileMedia
 from app.services.common import are_connected, is_blocked
@@ -32,10 +32,11 @@ def _cursor_decode(cursor: str | None) -> tuple[str, str] | None:
 async def create_post(db: AsyncSession, user: User, caption: str | None, files: list[tuple[bytes, str]]) -> Post:
     if not files:
         raise AppError("At least one image is required")
-    settings = get_settings()
-    if len(files) > settings.max_images_per_post:
+    if len(files) > MAX_IMAGES_PER_POST:
         raise AppError("Too many images")
-    post = Post(owner_id=user.id, caption=caption)
+    if caption and len(caption) > MAX_CAPTION:
+        raise AppError("Caption is too long")
+    post = Post(owner_id=user.id, caption=(caption or "").strip() or None)
     db.add(post)
     await db.flush()
     for i, (data, content_type) in enumerate(files):

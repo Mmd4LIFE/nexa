@@ -5,6 +5,21 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user
+from app.core.limits import (
+    MAX_AGE,
+    MAX_BIO,
+    MAX_CITY,
+    MAX_DISTANCE_KM,
+    MAX_HEADLINE,
+    MAX_INIT_DATA,
+    MAX_INTENTIONS,
+    MAX_OCCUPATION,
+    MAX_PERSON_NAME,
+    MAX_PREFERRED_GENDERS,
+    MAX_PUBLIC_NAME,
+    MIN_AGE,
+    MIN_DISTANCE_KM,
+)
 from app.core.security import get_session_cookie_kwargs, sign_dev_identity
 from app.core.config import get_settings
 from app.db.session import get_db
@@ -22,7 +37,7 @@ router = APIRouter()
 
 
 class TelegramAuthIn(BaseModel):
-    init_data: str
+    init_data: str = Field(min_length=1, max_length=MAX_INIT_DATA)
 
 
 class DevAuthIn(BaseModel):
@@ -31,20 +46,20 @@ class DevAuthIn(BaseModel):
 
 class OnboardingIn(BaseModel):
     identity_type: IdentityType
-    public_name: str = Field(min_length=2, max_length=80)
-    first_name: str | None = None
-    last_name: str | None = None
+    public_name: str = Field(min_length=2, max_length=MAX_PUBLIC_NAME)
+    first_name: str | None = Field(default=None, max_length=MAX_PERSON_NAME)
+    last_name: str | None = Field(default=None, max_length=MAX_PERSON_NAME)
     birth_date: date
     gender: Gender | None = None
-    headline: str | None = Field(default=None, max_length=140)
-    occupation: str | None = Field(default=None, max_length=140)
-    city: str | None = Field(default=None, max_length=120)
-    bio: str | None = Field(default=None, max_length=1500)
-    intentions: list[str] = Field(default_factory=list)
-    min_age: int = 18
-    max_age: int = 99
-    max_distance_km: int = 50
-    preferred_genders: list[str] = Field(default_factory=list)
+    headline: str | None = Field(default=None, max_length=MAX_HEADLINE)
+    occupation: str | None = Field(default=None, max_length=MAX_OCCUPATION)
+    city: str | None = Field(default=None, max_length=MAX_CITY)
+    bio: str | None = Field(default=None, max_length=MAX_BIO)
+    intentions: list[str] = Field(default_factory=list, max_length=MAX_INTENTIONS)
+    min_age: int = Field(default=18, ge=MIN_AGE, le=MAX_AGE)
+    max_age: int = Field(default=99, ge=MIN_AGE, le=MAX_AGE)
+    max_distance_km: int = Field(default=50, ge=MIN_DISTANCE_KM, le=MAX_DISTANCE_KM)
+    preferred_genders: list[str] = Field(default_factory=list, max_length=MAX_PREFERRED_GENDERS)
     discovery_mode: DiscoveryMode = DiscoveryMode.CITY
 
 

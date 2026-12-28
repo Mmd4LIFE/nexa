@@ -40,6 +40,8 @@ class User(Base):
     account_status: Mapped[AccountStatus] = mapped_column(
         Enum(AccountStatus), default=AccountStatus.ACTIVE, nullable=False
     )
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_test_bot: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     age_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

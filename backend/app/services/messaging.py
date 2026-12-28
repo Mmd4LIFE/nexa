@@ -113,6 +113,31 @@ async def send_message(db: AsyncSession, user: User, conversation_id: str, body:
     await db.commit()
     await db.refresh(msg)
     await publish_event(other_id, {"type": "message", "conversation_id": conv.id, "message": serialize_message(msg)})
+    other = await db.get(User, other_id)
+    if other and other.is_test_bot and not user.is_test_bot:
+        from app.services.bots import maybe_queue_bot_reply
+
+        await maybe_queue_bot_reply(conv.id, other.id, msg.id)
+    return msg
+
+
+async def send_bot_message(db: AsyncSession, bot: User, conversation_id: str, body: str) -> Message:
+    conv = await _ensure_participant(db, bot, conversation_id)
+    other_id = await other_participant_id(db, conversation_id, bot.id)
+    msg = Message(
+        conversation_id=conv.id,
+        sender_id=bot.id,
+        kind=MessageKind.TEXT,
+        body=body.strip(),
+    )
+    db.add(msg)
+    conv.last_message_at = utcnow()
+    await db.flush()
+    db.add(MessageReceipt(message_id=msg.id, user_id=other_id, delivered_at=utcnow()))
+    await db.commit()
+    await db.refresh(msg)
+    payload = serialize_message(msg)
+    await publish_event(other_id, {"type": "message", "conversation_id": conv.id, "message": payload})
     return msg
 
 
@@ -128,15 +153,53 @@ def serialize_message(msg: Message) -> dict:
     }
 
 
-async def list_messages(db: AsyncSession, user: User, conversation_id: str, before: str | None = None, limit: int = 40) -> list[dict]:
+async def list_messages(
+    db: AsyncSession,
+    user: User,
+    conversation_id: str,
+    before: str | None = None,
+    limit: int = 30,
+) -> dict:
     await _ensure_participant(db, user, conversation_id)
-    stmt = select(Message).where(Message.conversation_id == conversation_id).order_by(Message.created_at.desc())
+    limit = max(1, min(limit, 50))
+    stmt = select(Message).where(Message.conversation_id == conversation_id)
     if before:
-        stmt = stmt.where(Message.created_at < before)
-    result = await db.execute(stmt.limit(limit))
-    messages = list(result.scalars())
-    messages.reverse()
-    return [serialize_message(m) for m in messages]
+        cursor = await db.get(Message, before)
+        if cursor and cursor.conversation_id == conversation_id:
+            stmt = stmt.where(
+                (Message.created_at < cursor.created_at)
+                | ((Message.created_at == cursor.created_at) & (Message.id < cursor.id))
+            )
+    stmt = stmt.order_by(Message.created_at.desc(), Message.id.desc()).limit(limit + 1)
+    result = await db.execute(stmt)
+    rows = list(result.scalars())
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    rows.reverse()
+    return {"messages": [serialize_message(m) for m in rows], "has_more": has_more}
+
+
+async def get_conversation(db: AsyncSession, user: User, conversation_id: str) -> dict:
+    await _ensure_participant(db, user, conversation_id)
+    other_id = await other_participant_id(db, conversation_id, user.id)
+    other = await db.get(User, other_id)
+    if not other:
+        raise NotFoundError("Conversation not found")
+    photo = await db.execute(
+        select(ProfileMedia).where(ProfileMedia.user_id == other_id).order_by(ProfileMedia.is_primary.desc())
+    )
+    avatar = photo.scalars().first()
+    return {
+        "id": conversation_id,
+        "other": {
+            "id": other.id,
+            "public_name": other.public_name,
+            "headline": other.headline,
+            "age": user_age(other),
+            "photo_url": signed_url(avatar.thumb_key or avatar.storage_key) if avatar else None,
+            "is_test_bot": bool(other.is_test_bot),
+        },
+    }
 
 
 async def mark_read(db: AsyncSession, user: User, conversation_id: str) -> None:

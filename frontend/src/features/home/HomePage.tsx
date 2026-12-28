@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button, Screen } from "@/components/ui";
 import { api } from "@/lib/api";
+import { MAX_CAPTION, MAX_IMAGES_PER_POST, MAX_UPLOAD_BYTES, prepareImage } from "@/lib/image";
 import type { Post } from "@/types";
 
 export function HomePage() {
@@ -52,7 +53,7 @@ export function HomePage() {
             </div>
             <div className="flex snap-x overflow-x-auto">
               {post.images.map((img) => (
-                <img key={img.id} src={img.url || ""} className="max-h-[70vh] w-full snap-center object-cover" alt="" />
+                <img key={img.id} src={img.url || img.thumb_url || ""} className="max-h-[70vh] w-full snap-center object-cover" alt="" />
               ))}
             </div>
             {post.caption && <p className="p-4 text-sm text-white/70">{post.caption}</p>}
@@ -71,10 +72,21 @@ function CreatePost({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
   async function submit() {
     if (!files?.length) return toast.error("Choose at least one image");
+    if (files.length > MAX_IMAGES_PER_POST) return toast.error(`Max ${MAX_IMAGES_PER_POST} images`);
+    if (caption.length > MAX_CAPTION) return toast.error("Caption is too long");
     setBusy(true);
     const body = new FormData();
-    if (caption) body.append("caption", caption);
-    Array.from(files).forEach((f) => body.append("files", f));
+    if (caption.trim()) body.append("caption", caption.trim().slice(0, MAX_CAPTION));
+    try {
+      for (const file of Array.from(files)) {
+        if (file.size > MAX_UPLOAD_BYTES) throw new Error("Each image must be under 5 MB");
+        const blob = await prepareImage(file);
+        body.append("files", blob, "photo.jpg");
+      }
+    } catch (e) {
+      setBusy(false);
+      return toast.error(e instanceof Error ? e.message : "Could not read image");
+    }
     try {
       await api.post("/api/v1/posts/", body);
       onCreated();
@@ -91,12 +103,14 @@ function CreatePost({ onClose, onCreated }: { onClose: () => void; onCreated: ()
       <div className="mx-auto max-w-lg rounded-3xl bg-ink-800 p-5">
         <h2 className="font-display text-2xl">Share privately</h2>
         <p className="mt-1 text-sm text-white/50">Only accepted connections can see this.</p>
-        <input className="mt-4 block w-full text-sm" type="file" accept="image/*" multiple onChange={(e) => setFiles(e.target.files)} />
+        <input className="mt-4 block w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setFiles(e.target.files)} />
+        <p className="mt-1 text-xs text-white/40">JPEG, PNG, or WebP · max 5 MB · resized to 1080px</p>
         <textarea
           className="mt-3 w-full rounded-2xl bg-ink-950 p-3 text-sm"
           placeholder="Optional caption"
+          maxLength={MAX_CAPTION}
           value={caption}
-          onChange={(e) => setCaption(e.target.value)}
+          onChange={(e) => setCaption(e.target.value.slice(0, MAX_CAPTION))}
         />
         <div className="mt-4 flex gap-2">
           <Button variant="ghost" onClick={onClose}>

@@ -10,6 +10,7 @@ export type Me = {
   gender: string | null;
   onboarding_completed: boolean;
   photo_url: string | null;
+  is_admin?: boolean;
   account_status: string;
   settings: Record<string, unknown>;
   preferences: {

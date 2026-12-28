@@ -3,7 +3,8 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ForbiddenError, NotFoundError
+from app.core.exceptions import AppError, ForbiddenError, NotFoundError
+from app.core.limits import MAX_PROFILE_PHOTOS
 from app.models.identity import Interest, User, UserInterest
 from app.models.social import ProfileMedia
 from app.services.common import are_connected, get_active_user, is_blocked
@@ -40,8 +41,10 @@ async def list_profile_media(db: AsyncSession, user_id: str) -> list[ProfileMedi
 
 
 async def add_profile_media(db: AsyncSession, user: User, data: bytes, content_type: str, make_primary: bool) -> ProfileMedia:
-    stored = store_profile_or_post_image(user.id, data, content_type, "profiles")
     existing = await list_profile_media(db, user.id)
+    if len(existing) >= MAX_PROFILE_PHOTOS:
+        raise AppError("You already have the maximum number of photos", 400, "too_many_photos")
+    stored = store_profile_or_post_image(user.id, data, content_type, "profiles")
     if make_primary or not existing:
         for item in existing:
             item.is_primary = False
@@ -111,6 +114,8 @@ def profile_completion(user: User, photo_count: int, interest_count: int) -> int
 async def serialize_profile(db: AsyncSession, viewer: User | None, user_id: str) -> dict:
     user = await get_active_user(db, user_id)
     if not user:
+        raise NotFoundError("Profile not found")
+    if user.is_test_bot and (viewer is None or not viewer.is_admin):
         raise NotFoundError("Profile not found")
     if viewer and await is_blocked(db, viewer.id, user.id):
         raise ForbiddenError("Profile is not available")

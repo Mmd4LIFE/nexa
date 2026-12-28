@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_optional_user, require_onboarded
+from app.core.limits import MAX_REPORT_DETAILS
 from app.db.session import get_db
 from app.models.enums import ReportReason, ReportTargetType
 from app.models.identity import User
@@ -17,9 +18,9 @@ class BlockIn(BaseModel):
 
 class ReportIn(BaseModel):
     target_type: ReportTargetType
-    target_id: str
+    target_id: str = Field(max_length=64)
     reason: ReportReason
-    details: str | None = None
+    details: str | None = Field(default=None, max_length=MAX_REPORT_DETAILS)
 
 
 @router.post("/block")

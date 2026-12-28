@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     s3_secret_key: str = "nexa_minio_secret"
     s3_bucket: str = "nexa-media"
     s3_region: str = "us-east-1"
-    media_url_ttl_seconds: int = 300
+    media_url_ttl_seconds: int = 7 * 24 * 3600
 
     session_ttl_seconds: int = 2592000
     session_cookie_name: str = "nexa_session"
@@ -47,8 +47,12 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     skip_window_hours: int = 72
-    max_upload_bytes: int = 8 * 1024 * 1024
+    max_upload_bytes: int = 5 * 1024 * 1024
     max_images_per_post: int = 6
+    max_profile_photos: int = 6
+    metabase_db_password: str = ""
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4o-mini"
 
     @property
     def is_production(self) -> bool:

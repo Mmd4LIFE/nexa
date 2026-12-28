@@ -29,7 +29,7 @@ async function request<T>(path: string, init: RequestInit = {}, admin = false): 
     let message = "Request failed";
     try {
       const data = await res.json();
-      message = data.error?.message || message;
+      message = data.error?.message || (Array.isArray(data.detail) ? data.detail.map((d: { msg?: string }) => d.msg).join(", ") : data.detail) || message;
     } catch {
       /* ignore */
     }

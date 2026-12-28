@@ -12,7 +12,7 @@ from app.core.logging import setup_logging
 from app.core.redis import get_redis
 from app.db.session import SessionLocal, engine, get_db
 from app.services.identity import get_user_by_session
-from app.services.realtime import register, unregister
+from app.services.realtime import register, start_ws_relay, stop_ws_relay, unregister
 
 settings = get_settings()
 
@@ -20,7 +20,9 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     setup_logging()
+    await start_ws_relay()
     yield
+    await stop_ws_relay()
     await engine.dispose()
 
 

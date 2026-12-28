@@ -1,8 +1,17 @@
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import require_onboarded
+from app.core.limits import (
+    MAX_AGE,
+    MAX_CITY,
+    MAX_DISTANCE_KM,
+    MAX_INTENTIONS,
+    MAX_PREFERRED_GENDERS,
+    MIN_AGE,
+    MIN_DISTANCE_KM,
+)
 from app.db.session import get_db
 from app.models.enums import DiscoveryActionType, DiscoveryMode
 from app.models.identity import User
@@ -12,20 +21,20 @@ router = APIRouter()
 
 
 class LocationIn(BaseModel):
-    lat: float | None = None
-    lng: float | None = None
-    city: str | None = None
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+    city: str | None = Field(default=None, max_length=MAX_CITY)
     mode: DiscoveryMode | None = None
 
 
 class PreferencesIn(BaseModel):
-    min_age: int | None = None
-    max_age: int | None = None
-    max_distance_km: int | None = None
-    preferred_genders: list[str] | None = None
-    intentions: list[str] | None = None
+    min_age: int | None = Field(default=None, ge=MIN_AGE, le=MAX_AGE)
+    max_age: int | None = Field(default=None, ge=MIN_AGE, le=MAX_AGE)
+    max_distance_km: int | None = Field(default=None, ge=MIN_DISTANCE_KM, le=MAX_DISTANCE_KM)
+    preferred_genders: list[str] | None = Field(default=None, max_length=MAX_PREFERRED_GENDERS)
+    intentions: list[str] | None = Field(default=None, max_length=MAX_INTENTIONS)
     discovery_mode: DiscoveryMode | None = None
-    city_filter: str | None = None
+    city_filter: str | None = Field(default=None, max_length=MAX_CITY)
 
 
 class ActionIn(BaseModel):

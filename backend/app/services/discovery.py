@@ -137,6 +137,8 @@ async def discover_people(db: AsyncSession, user: User, cursor: str | None, limi
             User.birth_date.is_not(None),
         )
     )
+    if not user.is_admin:
+        query = query.where(User.is_test_bot.is_(False))
 
     today = date.today()
     min_birth = date(today.year - prefs.max_age - 1, today.month, today.day)

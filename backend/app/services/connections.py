@@ -34,6 +34,12 @@ async def send_request(db: AsyncSession, sender: User, receiver_id: str) -> Conn
     if existing.scalar_one_or_none():
         raise ConflictError("A connection request already exists")
 
+    receiver = await db.get(User, receiver_id)
+    if not receiver or receiver.deleted_at is not None:
+        raise NotFoundError("Person not found")
+    if receiver.is_test_bot and not sender.is_admin:
+        raise NotFoundError("Person not found")
+
     req = ConnectionRequest(sender_id=sender.id, receiver_id=receiver_id, status=ConnectionRequestStatus.PENDING)
     db.add(req)
     await notify(
@@ -46,6 +52,9 @@ async def send_request(db: AsyncSession, sender: User, receiver_id: str) -> Conn
     )
     await db.commit()
     await db.refresh(req)
+    if receiver.is_test_bot and sender.is_admin:
+        await accept_request(db, receiver, req.id)
+        await db.refresh(req)
     return req
 
 

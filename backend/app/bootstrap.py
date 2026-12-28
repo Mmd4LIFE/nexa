@@ -1,13 +1,15 @@
-"""First-boot: bucket, admin user, interest catalog."""
+"""First-boot: bucket, admin user, interest catalog, test bots."""
 
 import asyncio
 
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models.identity import Interest
 from app.services.admin import bootstrap_admin
 from app.services.media import ensure_bucket
+from app.services.seed_bots import ensure_metabase_role, seed_test_bots
 
 DEFAULT_INTERESTS = [
     ("music", "Music"),
@@ -42,6 +44,11 @@ async def main() -> None:
             if slug not in slugs:
                 db.add(Interest(slug=slug, label=label))
         await db.commit()
+        await seed_test_bots(db)
+        try:
+            await ensure_metabase_role(db, get_settings().metabase_db_password)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

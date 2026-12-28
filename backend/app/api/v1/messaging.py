@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import require_onboarded
+from app.core.limits import MAX_CLIENT_ID, MAX_MESSAGE
 from app.db.session import get_db
 from app.models.identity import User
 from app.services.messaging import (
+    get_conversation,
     list_conversations,
     list_messages,
     mark_read,
@@ -24,8 +26,8 @@ class OpenIn(BaseModel):
 
 
 class MessageIn(BaseModel):
-    body: str = Field(min_length=1, max_length=4000)
-    client_id: str | None = None
+    body: str = Field(min_length=1, max_length=MAX_MESSAGE)
+    client_id: str | None = Field(default=None, max_length=MAX_CLIENT_ID)
 
 
 @router.get("/")
@@ -43,14 +45,24 @@ async def open_conv(
     return {"id": conv.id}
 
 
+@router.get("/{conversation_id}")
+async def conversation(
+    conversation_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_onboarded),
+):
+    return await get_conversation(db, user, conversation_id)
+
+
 @router.get("/{conversation_id}/messages")
 async def messages(
     conversation_id: str,
     before: str | None = None,
+    limit: int = Query(default=30, ge=1, le=50),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_onboarded),
 ):
-    return {"messages": await list_messages(db, user, conversation_id, before)}
+    return await list_messages(db, user, conversation_id, before, limit)
 
 
 @router.post("/{conversation_id}/messages")

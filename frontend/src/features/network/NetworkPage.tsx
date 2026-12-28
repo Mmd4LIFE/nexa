@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Avatar, Button, Input, Screen } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { PersonCard } from "@/types";
 
 export function NetworkPage() {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"connections" | "in" | "out">("connections");
   const [q, setQ] = useState("");
   const [items, setItems] = useState<PersonCard[]>([]);
@@ -58,7 +59,15 @@ export function NetworkPage() {
               <Button variant="ghost" className="px-3 py-2 text-xs" onClick={async () => { await api.post(`/api/v1/connections/requests/${item.request_id}/cancel`); load(); }}>Cancel</Button>
             )}
             {tab === "connections" && (
-              <Link to="/app/chats" className="text-xs text-bronze-400">Chat</Link>
+              <Button
+                className="px-3 py-2 text-xs"
+                onClick={async () => {
+                  const conv = await api.post<{ id: string }>("/api/v1/conversations/open", { user_id: item.id });
+                  navigate(`/app/chats/${conv.id}`);
+                }}
+              >
+                Chat
+              </Button>
             )}
           </div>
         ))}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button, Field, Input, Screen } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -14,7 +15,9 @@ const INTENTIONS = [
 
 export function OnboardingPage() {
   const setMe = useStore((s) => s.setMe);
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     identity_type: "NICKNAME",
     public_name: "",
@@ -29,18 +32,50 @@ export function OnboardingPage() {
 
   const steps = ["Welcome", "Eligibility", "Identity", "Details", "Intentions", "Preview"];
 
+  function canAdvance() {
+    if (step === 2 && form.public_name.trim().length < 2) {
+      toast.error("Enter a public name");
+      return false;
+    }
+    if (step === 3 && !form.birth_date) {
+      toast.error("Enter your date of birth");
+      return false;
+    }
+    if (step === 4 && form.intentions.length === 0) {
+      toast.error("Choose at least one intention");
+      return false;
+    }
+    return true;
+  }
+
   async function finish() {
+    if (!form.public_name.trim() || !form.birth_date) {
+      toast.error("Name and date of birth are required");
+      setStep(form.public_name.trim() ? 3 : 2);
+      return;
+    }
+    setBusy(true);
     try {
       const me = await api.post<Me>("/api/v1/auth/onboarding", {
-        ...form,
+        identity_type: form.identity_type,
+        public_name: form.public_name.trim(),
+        birth_date: form.birth_date,
         gender: form.gender || null,
+        headline: form.headline || null,
+        occupation: form.occupation || null,
+        city: form.city || null,
+        intentions: form.intentions,
+        discovery_mode: form.discovery_mode,
         min_age: 18,
         max_age: 45,
         max_distance_km: 40,
       });
       setMe(me);
+      navigate("/app/home", { replace: true });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not complete onboarding");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -75,7 +110,7 @@ export function OnboardingPage() {
             ))}
           </div>
           <Field label="Public name">
-            <Input value={form.public_name} onChange={(e) => setForm({ ...form, public_name: e.target.value })} />
+            <Input maxLength={80} value={form.public_name} onChange={(e) => setForm({ ...form, public_name: e.target.value.slice(0, 80) })} />
           </Field>
         </div>
       )}
@@ -86,13 +121,13 @@ export function OnboardingPage() {
             <Input type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
           </Field>
           <Field label="Headline">
-            <Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder="Designer · Tehran" />
+            <Input maxLength={140} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value.slice(0, 140) })} placeholder="Designer · Tehran" />
           </Field>
           <Field label="City">
-            <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            <Input maxLength={120} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value.slice(0, 120) })} />
           </Field>
           <Field label="Occupation">
-            <Input value={form.occupation} onChange={(e) => setForm({ ...form, occupation: e.target.value })} />
+            <Input maxLength={140} value={form.occupation} onChange={(e) => setForm({ ...form, occupation: e.target.value.slice(0, 140) })} />
           </Field>
         </div>
       )}
@@ -134,8 +169,18 @@ export function OnboardingPage() {
             Back
           </Button>
         )}
-        <Button className="flex-1" onClick={() => (step === steps.length - 1 ? finish() : setStep(step + 1))}>
-          {step === steps.length - 1 ? "Enter Nexa" : "Next"}
+        <Button
+          className="flex-1"
+          disabled={busy}
+          onClick={() => {
+            if (step === steps.length - 1) {
+              void finish();
+              return;
+            }
+            if (canAdvance()) setStep(step + 1);
+          }}
+        >
+          {busy ? "Entering…" : step === steps.length - 1 ? "Enter Nexa" : "Next"}
         </Button>
       </div>
     </Screen>
