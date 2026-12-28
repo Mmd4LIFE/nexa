@@ -134,6 +134,14 @@ async def send_bot_message(db: AsyncSession, bot: User, conversation_id: str, bo
     conv.last_message_at = utcnow()
     await db.flush()
     db.add(MessageReceipt(message_id=msg.id, user_id=other_id, delivered_at=utcnow()))
+    await notify(
+        db,
+        other_id,
+        NotificationType.NORMAL_MESSAGE,
+        bot.public_name or "New message",
+        body[:140],
+        payload=conv.id,
+    )
     await db.commit()
     await db.refresh(msg)
     payload = serialize_message(msg)

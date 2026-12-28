@@ -1,8 +1,8 @@
 import { Compass, Home, MessageCircle, UserRound, Users } from "lucide-react";
 import { useEffect } from "react";
-import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api, getToken, setToken } from "./lib/api";
-import { isInsideTelegram, telegramInitData } from "./lib/telegram";
+import { consumeDeepLink, isInsideTelegram, peekDeepLink, rememberPath, telegramInitData } from "./lib/telegram";
 import { useStore } from "./store";
 import type { Me } from "./types";
 import { AdminPage } from "./features/admin/AdminPage";
@@ -21,8 +21,11 @@ import { cn } from "./lib/cn";
 export default function App() {
   const { me, setMe, booting, setBooting } = useStore();
   const location = useLocation();
+  const navigate = useNavigate();
+  const publicPage = location.pathname.startsWith("/a/");
 
   useEffect(() => {
+    if (publicPage) setBooting(false);
     async function boot() {
       try {
         if (isInsideTelegram() && !getToken()) {
@@ -42,9 +45,22 @@ export default function App() {
       }
     }
     boot();
-  }, [setMe, setBooting]);
+  }, [setMe, setBooting, publicPage]);
 
-  if (booting) {
+  useEffect(() => {
+    if (booting) return;
+    const dest = peekDeepLink();
+    if (!dest) return;
+    if (dest === location.pathname || dest === `${location.pathname}${location.search}`) {
+      consumeDeepLink();
+      return;
+    }
+    if (dest.startsWith("/a/") || me?.onboarding_completed) {
+      navigate(dest, { replace: true });
+    }
+  }, [booting, me, location.pathname, location.search, navigate]);
+
+  if (booting && !publicPage) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div className="text-center">
@@ -61,7 +77,7 @@ export default function App() {
   return (
     <div className="min-h-dvh bg-ink-950">
       <Routes>
-        <Route path="/" element={me?.onboarding_completed ? <Navigate to="/app/home" /> : me ? <Navigate to="/onboarding" /> : <WelcomePage />} />
+        <Route path="/" element={<RootGate />} />
         <Route
           path="/onboarding"
           element={
@@ -83,9 +99,24 @@ export default function App() {
   );
 }
 
+function RootGate() {
+  const me = useStore((s) => s.me);
+  const dest = peekDeepLink();
+  if (dest && (me?.onboarding_completed || dest.startsWith("/a/"))) {
+    return <Navigate to={dest} replace />;
+  }
+  if (me?.onboarding_completed) return <Navigate to="/app/home" replace />;
+  if (me) return <Navigate to="/onboarding" replace />;
+  return <WelcomePage />;
+}
+
 function Guard({ children }: { children: React.ReactNode }) {
   const me = useStore((s) => s.me);
-  if (!me) return <Navigate to="/" />;
+  const location = useLocation();
+  if (!me) {
+    rememberPath(location.pathname, location.search);
+    return <Navigate to="/" />;
+  }
   if (!me.onboarding_completed) return <Navigate to="/onboarding" />;
   return <>{children}</>;
 }

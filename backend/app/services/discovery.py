@@ -148,11 +148,8 @@ async def discover_people(db: AsyncSession, user: User, cursor: str | None, limi
     if prefs.preferred_genders:
         query = query.where(or_(User.gender.in_(prefs.preferred_genders), User.gender.is_(None)))
 
-    if prefs.discovery_mode == DiscoveryMode.CITY:
-        city = prefs.city_filter or user.city
-        if city:
-            query = query.where(func.lower(User.city) == city.lower())
-    elif prefs.discovery_mode == DiscoveryMode.GPS and my_loc and my_loc.geom is not None:
+    preferred_city = ((prefs.city_filter or user.city or "").strip() or None)
+    if prefs.discovery_mode == DiscoveryMode.GPS and my_loc and my_loc.geom is not None:
         query = query.join(UserLocation, UserLocation.user_id == User.id).where(
             ST_DWithin(UserLocation.geom, my_loc.geom, prefs.max_distance_km * 1000)
         )
@@ -184,6 +181,10 @@ async def discover_people(db: AsyncSession, user: User, cursor: str | None, limi
             dist_km = dres.scalar()
             if dist_km is not None:
                 dist_score = max(0.0, 1.0 - float(dist_km) / max(prefs.max_distance_km, 1))
+        elif preferred_city and other.city and other.city.strip().lower() == preferred_city.lower():
+            dist_score = 1.0
+        elif preferred_city and other.city:
+            dist_score = 0.35
         pref_score = 1.0
         other_age = user_age(other)
         if other_age is not None:

@@ -33,10 +33,8 @@ export function ProfilePage() {
       <div className="mt-6 space-y-3 rounded-3xl bg-ink-900 p-4">
         <p className="text-xs uppercase tracking-[0.2em] text-white/40">Anonymous link</p>
         <p className="break-all text-sm text-bronze-400">{link}</p>
-        <div className="flex gap-2">
-          <Button variant="ghost" className="flex-1" onClick={() => { navigator.clipboard.writeText(link); toast.success("Copied"); }}>Copy</Button>
-          <Button variant="ghost" className="flex-1" onClick={async () => { const d = await api.post<{ url: string }>("/api/v1/anonymous/link/rotate"); setLink(d.url); toast.success("Link rotated"); }}>Rotate</Button>
-        </div>
+        <p className="text-xs text-white/40">This link stays the same. Anyone with it can message you anonymously.</p>
+        <Button variant="ghost" className="w-full" onClick={() => { navigator.clipboard.writeText(link); toast.success("Copied"); }}>Copy</Button>
       </div>
       <div className="mt-4 space-y-3 rounded-3xl bg-ink-900 p-4">
         <Field label="Headline">

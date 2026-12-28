@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.config import get_settings
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError, RateLimitError
@@ -34,30 +35,46 @@ def public_link(raw_token: str) -> str:
     return f"{get_settings().public_base_url.rstrip('/')}/a/{raw_token}"
 
 
-async def current_link(db: AsyncSession, user: User) -> AnonymousLink:
-    result = await db.execute(
-        select(AnonymousLink)
-        .where(AnonymousLink.user_id == user.id, AnonymousLink.is_active.is_(True))
-        .order_by(AnonymousLink.created_at.desc())
+def build_anonymous_link(user_id: str, raw: str | None = None) -> tuple[AnonymousLink, str]:
+    token = raw or new_token()
+    return (
+        AnonymousLink(
+            user_id=user_id,
+            public_token=token,
+            token_hash=hash_token(token),
+            is_active=True,
+        ),
+        token,
     )
-    link = result.scalars().first()
-    if not link:
-        link = AnonymousLink(user_id=user.id, token_hash=hash_token(new_token()), is_active=True)
-        db.add(link)
-        await db.commit()
-        await db.refresh(link)
+
+
+async def current_link(db: AsyncSession, user: User) -> AnonymousLink:
+    link, _ = await get_or_create_link(db, user)
     return link
 
 
-async def rotate_link(db: AsyncSession, user: User) -> tuple[AnonymousLink, str]:
+async def get_or_create_link(db: AsyncSession, user: User) -> tuple[AnonymousLink, str]:
     result = await db.execute(
-        select(AnonymousLink).where(AnonymousLink.user_id == user.id, AnonymousLink.is_active.is_(True))
+        select(AnonymousLink)
+        .where(AnonymousLink.user_id == user.id, AnonymousLink.is_active.is_(True))
+        .order_by(AnonymousLink.created_at.asc())
     )
-    for link in result.scalars():
-        link.is_active = False
-        link.rotated_at = utcnow()
+    links = list(result.scalars())
+    link = links[0] if links else None
+    for extra in links[1:]:
+        extra.is_active = False
+    if link and link.public_token:
+        if links[1:]:
+            await db.commit()
+        return link, link.public_token
     raw = new_token()
-    link = AnonymousLink(user_id=user.id, token_hash=hash_token(raw), is_active=True)
+    if link:
+        link.public_token = raw
+        link.token_hash = hash_token(raw)
+        await db.commit()
+        await db.refresh(link)
+        return link, raw
+    link, raw = build_anonymous_link(user.id, raw)
     db.add(link)
     await db.commit()
     await db.refresh(link)
@@ -65,34 +82,28 @@ async def rotate_link(db: AsyncSession, user: User) -> tuple[AnonymousLink, str]
 
 
 async def issue_link_token_if_needed(db: AsyncSession, user: User) -> str:
-    """Rotation returns the raw token; existing hashes cannot be reversed. Rotate if unknown."""
-    raw = new_token()
-    result = await db.execute(
-        select(AnonymousLink).where(AnonymousLink.user_id == user.id, AnonymousLink.is_active.is_(True))
-    )
-    link = result.scalars().first()
-    if not link:
-        link = AnonymousLink(user_id=user.id, token_hash=hash_token(raw), is_active=True)
-        db.add(link)
-        await db.commit()
-        return raw
-    # We cannot recover the original token. Rotate to give the owner a usable URL.
-    link.is_active = False
-    link.rotated_at = utcnow()
-    new_link = AnonymousLink(user_id=user.id, token_hash=hash_token(raw), is_active=True)
-    db.add(new_link)
-    await db.commit()
+    _, raw = await get_or_create_link(db, user)
     return raw
 
 
 async def resolve_public_link(db: AsyncSession, raw_token: str) -> dict:
-    result = await db.execute(select(AnonymousLink).where(AnonymousLink.token_hash == hash_token(raw_token), AnonymousLink.is_active.is_(True)))
+    result = await db.execute(
+        select(AnonymousLink).where(
+            AnonymousLink.is_active.is_(True),
+            or_(AnonymousLink.public_token == raw_token, AnonymousLink.token_hash == hash_token(raw_token)),
+        )
+    )
     link = result.scalar_one_or_none()
     if not link:
         raise NotFoundError("This anonymous link is not available")
-    user = await db.execute(select(User).where(User.id == link.user_id, User.deleted_at.is_(None)))
+    user = await db.execute(
+        select(User)
+        .options(selectinload(User.settings))
+        .where(User.id == link.user_id, User.deleted_at.is_(None))
+    )
     recipient = user.scalar_one_or_none()
-    if not recipient or not recipient.settings or not recipient.settings.anonymous_enabled:
+    settings = recipient.settings if recipient else None
+    if not recipient or not settings or not settings.anonymous_enabled:
         raise NotFoundError("Anonymous inbox is disabled")
     photo = await db.execute(
         select(ProfileMedia).where(ProfileMedia.user_id == recipient.id).order_by(ProfileMedia.is_primary.desc())
@@ -120,7 +131,10 @@ async def start_or_continue_session(
         raise AppError("Message must be between 1 and 2000 characters")
 
     link_res = await db.execute(
-        select(AnonymousLink).where(AnonymousLink.token_hash == hash_token(raw_link_token), AnonymousLink.is_active.is_(True))
+        select(AnonymousLink).where(
+            AnonymousLink.is_active.is_(True),
+            or_(AnonymousLink.public_token == raw_link_token, AnonymousLink.token_hash == hash_token(raw_link_token)),
+        )
     )
     link = link_res.scalar_one_or_none()
     if not link:
@@ -231,6 +245,7 @@ async def inbox(db: AsyncSession, user: User) -> list[dict]:
                 "id": session.id,
                 "status": session.status,
                 "last_message": last_msg.body if last_msg else None,
+                "from_visitor": last_msg.from_visitor if last_msg else None,
                 "last_activity_at": session.last_activity_at.isoformat(),
                 "unread_count": unread.scalar() or 0,
                 "claimed": bool(session.claimed_user_id),
@@ -290,6 +305,15 @@ async def recipient_reply(db: AsyncSession, user: User, session_id: str, body: s
         raise ForbiddenError("This conversation is closed")
     db.add(AnonymousMessage(session_id=session.id, from_visitor=False, body=body.strip()))
     session.last_activity_at = utcnow()
+    if session.claimed_user_id:
+        await notify(
+            db,
+            session.claimed_user_id,
+            NotificationType.ANONYMOUS_REPLY,
+            "Anonymous reply",
+            "You have a new reply in your anonymous chat.",
+            payload=session.id,
+        )
     await db.commit()
 
 

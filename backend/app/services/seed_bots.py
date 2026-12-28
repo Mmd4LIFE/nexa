@@ -204,7 +204,8 @@ async def seed_test_bots(db: AsyncSession) -> None:
                     city_filter=city,
                 )
             )
-            db.add(AnonymousLink(user_id=user.id, token_hash=hash_token(new_token()), is_active=True))
+            raw_link = new_token()
+            db.add(AnonymousLink(user_id=user.id, public_token=raw_link, token_hash=hash_token(raw_link), is_active=True))
         else:
             user.public_name = spec["name"]
             user.headline = spec["headline"]

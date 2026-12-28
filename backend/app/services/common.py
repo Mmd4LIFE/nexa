@@ -56,6 +56,9 @@ async def notify(
 ) -> Notification:
     item = Notification(user_id=user_id, type=ntype, title=title, body=body, payload=payload)
     db.add(item)
+    from app.services.telegram import schedule_telegram_notice
+
+    schedule_telegram_notice(user_id, ntype, title, body, payload)
     return item
 
 

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
 
     telegram_bot_token: str = ""
-    telegram_bot_username: str = ""
+    telegram_bot_username: str = "nexadating_bot"
     init_data_max_age_seconds: int = 86400
 
     dev_auth_enabled: bool = True

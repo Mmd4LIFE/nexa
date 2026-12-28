@@ -102,7 +102,8 @@ async def upsert_telegram_user(
                 preferred_genders=[],
             )
         )
-        db.add(AnonymousLink(user_id=user.id, token_hash=hash_token(new_token()), is_active=True))
+        raw_link = new_token()
+        db.add(AnonymousLink(user_id=user.id, public_token=raw_link, token_hash=hash_token(raw_link), is_active=True))
     else:
         user.telegram_username = telegram_username
         user.telegram_first_name = telegram_first_name

@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.models.identity import User
 from app.services.anonymous import (
     block_session,
-    current_link,
+    get_or_create_link,
     inbox,
     issue_link_token_if_needed,
     public_link,
@@ -18,7 +18,6 @@ from app.services.anonymous import (
     request_reveal,
     resolve_public_link,
     respond_reveal,
-    rotate_link,
     start_or_continue_session,
     visitor_messages,
     visitor_reply,
@@ -63,15 +62,8 @@ async def create_or_get_link(
 
 @router.get("/link")
 async def get_link(db: AsyncSession = Depends(get_db), user: User = Depends(require_onboarded)):
-    raw = await issue_link_token_if_needed(db, user)
-    link = await current_link(db, user)
+    link, raw = await get_or_create_link(db, user)
     return {"url": public_link(raw), "token": raw, "enabled": user.settings.anonymous_enabled if user.settings else True, "intro_message": link.intro_message}
-
-
-@router.post("/link/rotate")
-async def rotate(db: AsyncSession = Depends(get_db), user: User = Depends(require_onboarded)):
-    link, raw = await rotate_link(db, user)
-    return {"url": public_link(raw), "token": raw}
 
 
 @router.get("/public/{token}")
