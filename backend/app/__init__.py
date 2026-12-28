@@ -1,0 +1,1 @@
+"""Nexa backend application package."""
