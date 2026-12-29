@@ -199,6 +199,9 @@ export function UserProfile({ userId, own }: { userId: string; own?: boolean }) 
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-bronze-500" style={{ width: `${profile.completion}%` }} />
             </div>
+            {profile.completion_missing && profile.completion_missing.length > 0 && (
+              <p className="mt-2 text-xs text-white/40">{profile.completion_missing.slice(0, 2).join(" · ")}</p>
+            )}
           </Link>
         )}
 
@@ -209,7 +212,7 @@ export function UserProfile({ userId, own }: { userId: string; own?: boolean }) 
                 Edit profile
               </Button>
               <Button variant="ghost" className="flex-1 py-2.5" onClick={() => navigate("/app/profile/settings")}>
-                Share link
+                Anonymous link
               </Button>
             </>
           )}

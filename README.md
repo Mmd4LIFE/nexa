@@ -45,3 +45,4 @@ See `docs/DEPLOYMENT.md`.
 - `docs/ROADMAP.md`
 - `docs/DECISIONS.md`
 - `docs/IMPLEMENTATION_STATUS.md`
+- `docs/BRAND.md`

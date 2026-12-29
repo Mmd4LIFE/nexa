@@ -110,19 +110,20 @@ async def update_profile(db: AsyncSession, user: User, data: dict) -> User:
     return user
 
 
-def profile_completion(user: User, photo_count: int, interest_count: int) -> int:
+def profile_completion(user: User, photo_count: int, interest_count: int) -> tuple[int, list[str]]:
     checks = [
-        bool(user.public_name),
-        bool(user.headline),
-        bool(user.bio),
-        bool(user.occupation),
-        bool(user.city),
-        bool(user.gender),
-        photo_count > 0,
-        interest_count > 0,
-        bool(user.preferences and user.preferences.intentions),
+        (bool(user.public_name), "Add a public name"),
+        (bool(user.headline), "Add a headline"),
+        (bool(user.bio), "Write a short bio"),
+        (bool(user.occupation), "Add your occupation"),
+        (bool(user.city), "Add your city"),
+        (photo_count > 0, "Upload a profile picture"),
+        (interest_count > 0, "Choose interests"),
+        (bool(user.preferences and user.preferences.intentions), "Choose intentions"),
     ]
-    return round(100 * sum(1 for c in checks if c) / len(checks))
+    missing = [label for done, label in checks if not done]
+    score = round(100 * (len(checks) - len(missing)) / len(checks))
+    return score, missing
 
 
 def _primary_photo(photos: list[ProfileMedia]) -> ProfileMedia | None:
@@ -244,7 +245,9 @@ async def serialize_profile(db: AsyncSession, viewer: User | None, user_id: str)
         preview["last_name"] = user.last_name
         preview["identity_type"] = user.identity_type
         preview["interest_ids"] = [item.id for item in interest_rows]
-        preview["completion"] = profile_completion(user, len(photos), len(interests))
+        score, missing = profile_completion(user, len(photos), len(interests))
+        preview["completion"] = score
+        preview["completion_missing"] = missing
         preview["settings"] = {
             "telegram_profile_shared": share_tg,
             "anonymous_enabled": user.settings.anonymous_enabled if user.settings else True,

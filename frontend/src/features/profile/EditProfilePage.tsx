@@ -22,6 +22,7 @@ export function EditProfilePage() {
     occupation: "",
     company: "",
     city: "",
+    gender: "",
   });
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -41,6 +42,7 @@ export function EditProfilePage() {
       occupation: data.occupation || "",
       company: data.company || "",
       city: data.city || "",
+      gender: data.gender || "",
     });
   }
 
@@ -59,6 +61,7 @@ export function EditProfilePage() {
         occupation: form.occupation.trim(),
         company: form.company.trim(),
         city: form.city.trim(),
+        gender: form.gender || null,
       });
       await api.put("/api/v1/profiles/me/interests", { interest_ids: selected });
       setMe({ ...me!, ...next });
@@ -147,6 +150,27 @@ export function EditProfilePage() {
         <Field label="City">
           <Input value={form.city} maxLength={120} onChange={(e) => setForm({ ...form, city: e.target.value })} />
         </Field>
+        <div>
+          <p className="text-xs uppercase tracking-[0.16em] text-white/45">Gender · optional</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[
+              ["WOMAN", "Woman"],
+              ["MAN", "Man"],
+              ["NON_BINARY", "Non-binary"],
+              ["OTHER", "Other"],
+              ["PREFER_NOT", "Prefer not to say"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setForm({ ...form, gender: form.gender === id ? "" : id })}
+                className={`rounded-full px-3 py-1.5 text-xs ${form.gender === id ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="mt-6">

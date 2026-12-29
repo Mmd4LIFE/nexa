@@ -47,7 +47,7 @@ export function SettingsPage() {
             toast.success("Copied");
           }}
         >
-          Copy link
+          Copy anonymous link
         </Button>
       </section>
 

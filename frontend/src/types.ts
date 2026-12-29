@@ -85,6 +85,7 @@ export type Profile = {
   last_name?: string | null;
   identity_type?: string | null;
   completion?: number;
+  completion_missing?: string[];
   settings?: {
     telegram_profile_shared?: boolean;
     anonymous_enabled?: boolean;

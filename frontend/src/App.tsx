@@ -73,7 +73,7 @@ export default function App() {
       <div className="flex min-h-dvh items-center justify-center">
         <div className="text-center">
           <p className="font-display text-4xl text-bronze-400">Nexa</p>
-          <p className="mt-2 text-sm text-white/50">Opening a quieter kind of social</p>
+          <p className="mt-2 text-sm text-white/50">Meet people. Stay in control.</p>
         </div>
       </div>
     );

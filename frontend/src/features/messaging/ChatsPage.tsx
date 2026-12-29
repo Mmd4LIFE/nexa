@@ -45,7 +45,8 @@ export function ChatsPage() {
   return (
     <Screen className="px-0">
       <div className="px-4">
-        <h1 className="font-display text-3xl">Chats</h1>
+        <p className="text-xs uppercase tracking-[0.2em] text-bronze-400">Chats</p>
+        <h1 className="font-display text-3xl">Private conversations</h1>
         <div className="mt-4 flex gap-2">
           <button onClick={() => setTab("normal")} className={`rounded-full px-3 py-1 text-sm ${tab === "normal" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
             Normal

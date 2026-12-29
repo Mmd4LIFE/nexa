@@ -9,7 +9,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition disabled:opacity-40",
+        "inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold tracking-[-0.01em] transition disabled:opacity-40",
         variant === "primary" && "bg-bronze-500 text-ink-950 hover:bg-bronze-400",
         variant === "ghost" && "border border-white/10 bg-white/5 text-sand-50 hover:bg-white/10",
         variant === "soft" && "bg-sage-500/20 text-sage-400 hover:bg-sage-500/30",

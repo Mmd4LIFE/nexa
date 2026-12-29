@@ -26,8 +26,8 @@ export function bootTelegram() {
   if (!tg) return;
   tg.ready();
   tg.expand();
-  tg.setHeaderColor("#0B0C10");
-  tg.setBackgroundColor("#0B0C10");
+  tg.setHeaderColor("#07080C");
+  tg.setBackgroundColor("#07080C");
 }
 
 export function telegramInitData() {
