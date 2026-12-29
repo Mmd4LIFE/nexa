@@ -15,6 +15,7 @@ from app.services.profiles import (
     delete_profile_media,
     list_interests,
     serialize_profile,
+    set_primary_media,
     set_user_interests,
     update_profile,
 )
@@ -95,12 +96,28 @@ async def patch_settings(
 @router.post("/media")
 async def upload_media(
     file: UploadFile = File(...),
+    make_primary: bool = False,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
     await enforce_upload_rate(user.id)
     data = await read_upload(file)
-    media = await add_profile_media(db, user, data, file.content_type or "image/jpeg", make_primary=True)
+    media = await add_profile_media(db, user, data, file.content_type or "image/jpeg", make_primary=make_primary)
+    return {
+        "id": media.id,
+        "url": signed_url(media.storage_key),
+        "thumb_url": signed_url(media.thumb_key),
+        "is_primary": media.is_primary,
+    }
+
+
+@router.post("/media/{media_id}/primary")
+async def make_primary(
+    media_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    media = await set_primary_media(db, user, media_id)
     return {
         "id": media.id,
         "url": signed_url(media.storage_key),

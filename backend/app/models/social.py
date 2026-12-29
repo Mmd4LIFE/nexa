@@ -26,6 +26,7 @@ from app.models.enums import (
     DiscoveryActionType,
     MediaKind,
     MessageKind,
+    PostKind,
     NotificationType,
     ReportReason,
     ReportStatus,
@@ -104,6 +105,7 @@ class Post(Base):
 
     id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid4()))
     owner_id: Mapped[str] = mapped_column(UUID(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[PostKind] = mapped_column(Enum(PostKind), default=PostKind.PHOTO, nullable=False, index=True)
     caption: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

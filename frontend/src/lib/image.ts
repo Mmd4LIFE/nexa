@@ -1,7 +1,7 @@
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_IMAGE_EDGE = 1080;
-export const MAX_IMAGES_PER_POST = 6;
-export const MAX_CAPTION = 500;
+export const MAX_IMAGES_PER_POST = 1;
+export const MAX_TEXT_POST = 280;
 
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

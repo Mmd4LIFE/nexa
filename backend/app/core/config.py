@@ -48,8 +48,8 @@ class Settings(BaseSettings):
 
     skip_window_hours: int = 72
     max_upload_bytes: int = 5 * 1024 * 1024
-    max_images_per_post: int = 6
-    max_profile_photos: int = 6
+    max_images_per_post: int = 1
+    max_profile_photos: int = 1
     metabase_db_password: str = ""
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"

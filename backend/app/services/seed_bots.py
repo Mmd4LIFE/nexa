@@ -17,6 +17,7 @@ from app.models.enums import (
     Gender,
     IdentityType,
     MediaKind,
+    PostKind,
 )
 from app.models.identity import Interest, User, UserInterest, UserPreferences, UserSettings
 from app.models.social import AnonymousLink, Connection, Conversation, ConversationParticipant, Post, PostMedia, ProfileMedia
@@ -232,12 +233,14 @@ async def seed_test_bots(db: AsyncSession) -> None:
                     db.add(UserInterest(user_id=user.id, interest_id=item.id))
         posts = await db.execute(select(func.count()).select_from(Post).where(Post.owner_id == user.id))
         if not posts.scalar():
-            post = Post(owner_id=user.id, caption=spec["caption"])
-            db.add(post)
+            photo_post = Post(owner_id=user.id, kind=PostKind.PHOTO, caption=None)
+            db.add(photo_post)
             await db.flush()
             raw = _portrait(spec["name"], tuple(max(0, c - 30) for c in spec["color"]))
             stored = store_profile_or_post_image(user.id, raw, "image/jpeg", "posts")
-            db.add(PostMedia(post_id=post.id, sort_order=0, kind=MediaKind.POST, **stored))
+            db.add(PostMedia(post_id=photo_post.id, sort_order=0, kind=MediaKind.POST, **stored))
+            if spec.get("caption"):
+                db.add(Post(owner_id=user.id, kind=PostKind.TEXT, caption=spec["caption"]))
 
         if admin and spec.get("connect"):
             ua, ub = canonical_pair_str(admin.id, user.id)

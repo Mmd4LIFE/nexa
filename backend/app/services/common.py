@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.security import canonical_pair, utcnow
 from app.models.enums import AccountStatus, NotificationType
@@ -39,7 +40,11 @@ def canonical_pair_str(a: str, b: str) -> tuple[str, str]:
 
 
 async def get_active_user(db: AsyncSession, user_id: str) -> User | None:
-    result = await db.execute(select(User).where(User.id == user_id, User.deleted_at.is_(None)))
+    result = await db.execute(
+        select(User)
+        .options(selectinload(User.settings), selectinload(User.preferences))
+        .where(User.id == user_id, User.deleted_at.is_(None))
+    )
     user = result.scalar_one_or_none()
     if not user or user.account_status in {AccountStatus.BANNED, AccountStatus.DELETED}:
         return None

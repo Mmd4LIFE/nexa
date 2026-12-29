@@ -59,6 +59,11 @@ class MediaKind(str, enum.Enum):
     MESSAGE = "MESSAGE"
 
 
+class PostKind(str, enum.Enum):
+    PHOTO = "PHOTO"
+    TEXT = "TEXT"
+
+
 class ConversationKind(str, enum.Enum):
     NORMAL = "NORMAL"
 

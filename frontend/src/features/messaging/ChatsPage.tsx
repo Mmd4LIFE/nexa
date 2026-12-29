@@ -2,6 +2,7 @@ import { EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Avatar, Screen } from "@/components/ui";
+import { profilePath } from "@/features/profile/profilePath";
 import { api } from "@/lib/api";
 import { formatChatListTime } from "@/lib/time";
 import { useStore } from "@/store";
@@ -59,9 +60,11 @@ export function ChatsPage() {
           {convs.map((c) => {
             const mine = c.last_message?.sender_id === me?.id;
             return (
-              <Link key={c.id} to={`/app/chats/${c.id}`} className="flex items-center gap-3 border-b border-white/5 px-4 py-3 hover:bg-white/[0.03]">
-                <Avatar src={c.other.photo_url} name={c.other.public_name} className="h-12 w-12 shrink-0" />
-                <div className="min-w-0 flex-1">
+              <div key={c.id} className="flex items-center gap-3 border-b border-white/5 px-4 py-3 hover:bg-white/[0.03]">
+                <Link to={profilePath(c.other.id, me?.id)} className="shrink-0">
+                  <Avatar src={c.other.photo_url} name={c.other.public_name} className="h-12 w-12" />
+                </Link>
+                <Link to={`/app/chats/${c.id}`} className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium">{c.other.public_name}</span>
                     <span className="shrink-0 text-[11px] text-white/35">{formatChatListTime(c.last_message?.created_at)}</span>
@@ -76,8 +79,8 @@ export function ChatsPage() {
                       </span>
                     )}
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
           {convs.length === 0 && <p className="px-4 pt-6 text-sm text-white/40">Normal chat opens after a mutual connection.</p>}

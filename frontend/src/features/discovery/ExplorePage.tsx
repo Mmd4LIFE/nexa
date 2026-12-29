@@ -1,8 +1,10 @@
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Flag, SkipForward, UserPlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button, Screen } from "@/components/ui";
+import { profilePath } from "@/features/profile/profilePath";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/telegram";
 import type { PersonCard } from "@/types";
@@ -54,6 +56,7 @@ export function ExplorePage() {
       {card && (
         <DiscoverCard
           person={card}
+          profileTo={profilePath(card.id, me?.id)}
           onSkip={() => act(card.id, "SKIP")}
           onConnect={() => act(card.id, "CONNECT")}
         />
@@ -63,7 +66,17 @@ export function ExplorePage() {
   );
 }
 
-function DiscoverCard({ person, onSkip, onConnect }: { person: PersonCard; onSkip: () => void; onConnect: () => void }) {
+function DiscoverCard({
+  person,
+  profileTo,
+  onSkip,
+  onConnect,
+}: {
+  person: PersonCard;
+  profileTo: string;
+  onSkip: () => void;
+  onConnect: () => void;
+}) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-12, 12]);
 
@@ -116,7 +129,10 @@ function DiscoverCard({ person, onSkip, onConnect }: { person: PersonCard; onSki
           <UserPlus />
         </Button>
       </div>
-      <p className="mt-3 text-center text-xs text-white/30">Swipe right to connect, left to skip</p>
+      <Link to={profileTo} className="mt-3 block text-center text-sm text-bronze-400">
+        View profile
+      </Link>
+      <p className="mt-2 text-center text-xs text-white/30">Swipe right to connect, left to skip</p>
     </div>
   );
 }

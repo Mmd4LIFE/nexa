@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Avatar, Button, Input, Screen } from "@/components/ui";
+import { profilePath } from "@/features/profile/profilePath";
 import { api } from "@/lib/api";
+import { useStore } from "@/store";
 import type { PersonCard } from "@/types";
 
 export function NetworkPage() {
   const navigate = useNavigate();
+  const me = useStore((s) => s.me);
   const [tab, setTab] = useState<"connections" | "in" | "out">("connections");
   const [q, setQ] = useState("");
   const [items, setItems] = useState<PersonCard[]>([]);
@@ -44,11 +47,13 @@ export function NetworkPage() {
       <div className="mt-5 space-y-3">
         {items.map((item) => (
           <div key={item.id + (item.request_id || "")} className="flex items-center gap-3 rounded-2xl bg-ink-900 p-3">
-            <Avatar src={item.photo_url} name={item.public_name} className="h-12 w-12" />
-            <div className="flex-1">
-              <div className="font-medium">{item.public_name}{item.age ? `, ${item.age}` : ""}</div>
-              <div className="text-xs text-white/40">{item.headline}</div>
-            </div>
+            <Link to={profilePath(item.id, me?.id)} className="flex min-w-0 flex-1 items-center gap-3">
+              <Avatar src={item.photo_url} name={item.public_name} className="h-12 w-12" />
+              <div className="min-w-0 flex-1">
+                <div className="font-medium">{item.public_name}{item.age ? `, ${item.age}` : ""}</div>
+                <div className="truncate text-xs text-white/40">{item.headline}</div>
+              </div>
+            </Link>
             {tab === "in" && (
               <div className="flex gap-2">
                 <Button className="px-3 py-2 text-xs" onClick={async () => { await api.post(`/api/v1/connections/requests/${item.request_id}/accept`); load(); }}>Accept</Button>

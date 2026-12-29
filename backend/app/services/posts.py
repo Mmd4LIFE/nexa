@@ -7,7 +7,8 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
-from app.core.limits import MAX_CAPTION, MAX_IMAGES_PER_POST
+from app.core.limits import MAX_TEXT_POST
+from app.models.enums import PostKind
 from app.models.identity import User
 from app.models.social import Connection, Post, PostMedia, ProfileMedia
 from app.services.common import are_connected, is_blocked
@@ -29,19 +30,24 @@ def _cursor_decode(cursor: str | None) -> tuple[str, str] | None:
         return None
 
 
-async def create_post(db: AsyncSession, user: User, caption: str | None, files: list[tuple[bytes, str]]) -> Post:
-    if not files:
-        raise AppError("At least one image is required")
-    if len(files) > MAX_IMAGES_PER_POST:
-        raise AppError("Too many images")
-    if caption and len(caption) > MAX_CAPTION:
-        raise AppError("Caption is too long")
-    post = Post(owner_id=user.id, caption=(caption or "").strip() or None)
+async def create_photo_post(db: AsyncSession, user: User, data: bytes, content_type: str) -> Post:
+    post = Post(owner_id=user.id, kind=PostKind.PHOTO, caption=None)
     db.add(post)
     await db.flush()
-    for i, (data, content_type) in enumerate(files):
-        stored = store_profile_or_post_image(user.id, data, content_type, "posts")
-        db.add(PostMedia(post_id=post.id, sort_order=i, **stored))
+    stored = store_profile_or_post_image(user.id, data, content_type, "posts")
+    db.add(PostMedia(post_id=post.id, sort_order=0, **stored))
+    await db.commit()
+    return await get_post_if_allowed(db, user, post.id)
+
+
+async def create_text_post(db: AsyncSession, user: User, body: str) -> Post:
+    text = " ".join((body or "").split())
+    if not text:
+        raise AppError("Write something first")
+    if len(text) > MAX_TEXT_POST:
+        raise AppError(f"Text posts can be up to {MAX_TEXT_POST} characters")
+    post = Post(owner_id=user.id, kind=PostKind.TEXT, caption=text)
+    db.add(post)
     await db.commit()
     return await get_post_if_allowed(db, user, post.id)
 
@@ -85,9 +91,13 @@ async def serialize_post(db: AsyncSession, post: Post) -> dict:
         select(ProfileMedia).where(ProfileMedia.user_id == user.id).order_by(ProfileMedia.is_primary.desc())
     )
     avatar = photo.scalars().first()
+    kind = post.kind.value if hasattr(post.kind, "value") else str(post.kind or "PHOTO")
+    body = post.caption if kind == PostKind.TEXT.value else None
     return {
         "id": post.id,
-        "caption": post.caption,
+        "kind": kind,
+        "body": body,
+        "caption": body,
         "created_at": post.created_at.isoformat(),
         "author": {
             "id": user.id,
@@ -127,10 +137,14 @@ async def feed(db: AsyncSession, user: User, cursor: str | None, limit: int = 20
     return {"posts": items, "next_cursor": next_cursor}
 
 
-async def user_posts(db: AsyncSession, viewer: User, owner_id: str) -> list[dict]:
+async def user_posts(db: AsyncSession, viewer: User, owner_id: str, kind: str | None = None) -> list[dict]:
     if viewer.id != owner_id and not await are_connected(db, viewer.id, owner_id):
         raise ForbiddenError("Private posts are only visible to connections")
-    result = await db.execute(
-        select(Post).where(Post.owner_id == owner_id, Post.deleted_at.is_(None)).order_by(Post.created_at.desc())
-    )
+    stmt = select(Post).where(Post.owner_id == owner_id, Post.deleted_at.is_(None)).order_by(Post.created_at.desc())
+    if kind:
+        try:
+            stmt = stmt.where(Post.kind == PostKind(kind))
+        except ValueError:
+            raise AppError("Unknown post type")
+    result = await db.execute(stmt)
     return [await serialize_post(db, p) for p in result.scalars()]

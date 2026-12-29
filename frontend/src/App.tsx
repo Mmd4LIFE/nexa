@@ -14,7 +14,10 @@ import { ExplorePage } from "./features/discovery/ExplorePage";
 import { HomePage } from "./features/home/HomePage";
 import { NetworkPage } from "./features/network/NetworkPage";
 import { OnboardingPage } from "./features/onboarding/OnboardingPage";
+import { EditProfilePage } from "./features/profile/EditProfilePage";
 import { ProfilePage } from "./features/profile/ProfilePage";
+import { SettingsPage } from "./features/profile/SettingsPage";
+import { UserPage } from "./features/profile/UserPage";
 import { WelcomePage } from "./features/auth/WelcomePage";
 import { InAppNotice } from "./features/notifications/InAppNotice";
 import { cn } from "./lib/cn";
@@ -73,7 +76,8 @@ export default function App() {
   }
 
   const inThread = /^\/app\/(chats|anonymous)\/[^/]+/.test(location.pathname);
-  const showNav = Boolean(me?.onboarding_completed && location.pathname.startsWith("/app") && !inThread);
+  const inProfileForm = /^\/app\/profile\/(edit|settings)$/.test(location.pathname);
+  const showNav = Boolean(me?.onboarding_completed && location.pathname.startsWith("/app") && !inThread && !inProfileForm);
 
   return (
     <div className="min-h-dvh bg-ink-950">
@@ -93,6 +97,9 @@ export default function App() {
         <Route path="/app/chats/:id" element={<Guard><ConversationPage /></Guard>} />
         <Route path="/app/anonymous/:id" element={<Guard><AnonymousThread /></Guard>} />
         <Route path="/app/profile" element={<Guard><ProfilePage /></Guard>} />
+        <Route path="/app/profile/edit" element={<Guard><EditProfilePage /></Guard>} />
+        <Route path="/app/profile/settings" element={<Guard><SettingsPage /></Guard>} />
+        <Route path="/app/u/:id" element={<Guard><UserPage /></Guard>} />
         <Route path="/a/:token" element={<AnonymousLanding />} />
         <Route path="/admin" element={<AdminPage />} />
       </Routes>

@@ -23,6 +23,7 @@ export function ChatHeader({
   title,
   subtitle,
   extra,
+  profileTo,
 }: {
   backTo?: string;
   avatar?: string | null;
@@ -30,6 +31,7 @@ export function ChatHeader({
   title: string;
   subtitle?: string;
   extra?: ReactNode;
+  profileTo?: string;
 }) {
   return (
     <header className="flex items-center gap-2 border-b border-white/5 bg-[#17212b] px-2 py-2 pt-[max(0.5rem,var(--tg-safe-top))]">
@@ -40,17 +42,30 @@ export function ChatHeader({
       ) : (
         <div className="w-1" />
       )}
-      {avatarFallback ? (
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0e1621] text-bronze-400">
-          {avatarFallback}
-        </div>
-      ) : (
-        <Avatar src={avatar} name={title} className="h-9 w-9 shrink-0" />
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-medium">{title}</div>
-        {subtitle ? <div className="truncate text-xs text-white/45">{subtitle}</div> : null}
-      </div>
+      {(() => {
+        const identity = (
+          <>
+            {avatarFallback ? (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0e1621] text-bronze-400">
+                {avatarFallback}
+              </div>
+            ) : (
+              <Avatar src={avatar} name={title} className="h-9 w-9 shrink-0" />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[15px] font-medium">{title}</div>
+              {subtitle ? <div className="truncate text-xs text-white/45">{subtitle}</div> : null}
+            </div>
+          </>
+        );
+        return profileTo ? (
+          <Link to={profileTo} className="flex min-w-0 flex-1 items-center gap-2">
+            {identity}
+          </Link>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-2">{identity}</div>
+        );
+      })()}
       {extra}
     </header>
   );

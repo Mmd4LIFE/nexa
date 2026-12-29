@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import { profilePath } from "@/features/profile/profilePath";
 import { api } from "@/lib/api";
 import { subscribeRealtime } from "@/lib/realtime";
 import { haptic } from "@/lib/telegram";
@@ -176,6 +177,7 @@ export function ConversationPage() {
         avatar={other?.photo_url}
         title={other?.public_name || "Chat"}
         subtitle={typingOn ? "typing..." : other?.headline || "online"}
+        profileTo={other?.id ? profilePath(other.id, me?.id) : undefined}
       />
       <ChatBody listRef={listRef} onScroll={onScroll}>
         {loadingOlder && <p className="mb-3 text-center text-[11px] text-white/35">Loading earlier messages…</p>}
