@@ -62,7 +62,7 @@ const PRIVACY = [
 
 export function MarketingPage() {
   return (
-    <div className="nexa-site min-h-dvh overflow-x-hidden bg-ink-950 text-sand-50">
+    <div className="nexa-site min-h-dvh bg-ink-950 text-sand-50">
       <div className="pointer-events-none fixed inset-0 nexa-site-bg" />
 
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
@@ -149,7 +149,7 @@ export function MarketingPage() {
           </div>
         </section>
 
-        <section id="product" className="mx-auto max-w-6xl px-5 py-20">
+        <section id="product" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
           <p className="text-xs uppercase tracking-[0.22em] text-bronze-400">The product</p>
           <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight">A quieter social layer, inside the app you already open.</h2>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
@@ -165,7 +165,7 @@ export function MarketingPage() {
           </div>
         </section>
 
-        <section id="enter" className="border-y border-white/5 bg-ink-900/40">
+        <section id="enter" className="scroll-mt-24 border-y border-white/5 bg-ink-900/40">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <p className="text-xs uppercase tracking-[0.22em] text-bronze-400">How to enter</p>
             <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight">Nexa opens from Telegram, not from a browser login.</h2>
@@ -211,7 +211,7 @@ export function MarketingPage() {
           </div>
         </section>
 
-        <section id="privacy" className="mx-auto max-w-6xl px-5 py-20">
+        <section id="privacy" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
           <p className="text-xs uppercase tracking-[0.22em] text-bronze-400">Privacy</p>
           <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight">You decide what people see, and when.</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -287,7 +287,7 @@ export function MarketingPage() {
 
 function HeroPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-md">
+    <div className="relative mx-auto w-full max-w-md overflow-hidden">
       <div className="absolute -left-8 top-10 h-40 w-40 rounded-full bg-bronze-500/20 blur-3xl" />
       <div className="absolute -right-6 bottom-8 h-40 w-40 rounded-full bg-sage-500/20 blur-3xl" />
       <div className="relative overflow-hidden rounded-[36px] border border-white/10 bg-ink-900 shadow-card">
