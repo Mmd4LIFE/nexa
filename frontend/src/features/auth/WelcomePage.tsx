@@ -1,32 +1,23 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, Input, Screen } from "@/components/ui";
+import { Button, Screen } from "@/components/ui";
 import { api, setToken } from "@/lib/api";
-import { isInsideTelegram, telegramInitData } from "@/lib/telegram";
+import { telegramInitData } from "@/lib/telegram";
 import { useStore } from "@/store";
 import type { Me } from "@/types";
 
 export function WelcomePage() {
   const setMe = useStore((s) => s.setMe);
   const [busy, setBusy] = useState(false);
-  const [devId, setDevId] = useState("1001");
 
   async function enter() {
     setBusy(true);
     try {
-      if (isInsideTelegram()) {
-        const res = await api.post<{ token: string; user: Me }>("/api/v1/auth/telegram", {
-          init_data: telegramInitData(),
-        });
-        setToken(res.token);
-        setMe(res.user);
-      } else {
-        const res = await api.post<{ token: string; user: Me }>("/api/v1/auth/dev", {
-          telegram_user_id: Number(devId),
-        });
-        setToken(res.token);
-        setMe(res.user);
-      }
+      const res = await api.post<{ token: string; user: Me }>("/api/v1/auth/telegram", {
+        init_data: telegramInitData(),
+      });
+      setToken(res.token);
+      setMe(res.user);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not sign in");
     } finally {
@@ -44,12 +35,6 @@ export function WelcomePage() {
           want them.
         </p>
       </div>
-      {!isInsideTelegram() && (
-        <div className="mb-4 space-y-2 rounded-3xl border border-white/10 bg-ink-900 p-4">
-          <p className="text-sm text-white/60">Browser preview. Use a numeric Telegram-style id.</p>
-          <Input value={devId} onChange={(e) => setDevId(e.target.value)} placeholder="Dev user id" />
-        </div>
-      )}
       <Button onClick={enter} disabled={busy} className="w-full">
         {busy ? "Connecting…" : "Continue"}
       </Button>

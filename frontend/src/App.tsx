@@ -19,6 +19,7 @@ import { ProfilePage } from "./features/profile/ProfilePage";
 import { SettingsPage } from "./features/profile/SettingsPage";
 import { UserPage } from "./features/profile/UserPage";
 import { WelcomePage } from "./features/auth/WelcomePage";
+import { MarketingPage } from "./features/marketing/MarketingPage";
 import { InAppNotice } from "./features/notifications/InAppNotice";
 import { cn } from "./lib/cn";
 
@@ -29,16 +30,19 @@ export default function App() {
   const publicPage = location.pathname.startsWith("/a/");
 
   useEffect(() => {
-    if (publicPage) setBooting(false);
+    if (publicPage || !isInsideTelegram()) {
+      setBooting(false);
+      return;
+    }
     async function boot() {
       try {
-        if (isInsideTelegram() && !getToken()) {
+        if (!getToken()) {
           const res = await api.post<{ token: string; user: Me }>("/api/v1/auth/telegram", {
             init_data: telegramInitData(),
           });
           setToken(res.token);
           setMe(res.user);
-        } else if (getToken()) {
+        } else {
           const me = await api.get<Me>("/api/v1/auth/me");
           setMe(me);
         }
@@ -87,7 +91,15 @@ export default function App() {
         <Route
           path="/onboarding"
           element={
-            !me ? <Navigate to="/" /> : me.onboarding_completed ? <Navigate to="/app/home" replace /> : <OnboardingPage />
+            !isInsideTelegram() ? (
+              <Navigate to="/" replace />
+            ) : !me ? (
+              <Navigate to="/" />
+            ) : me.onboarding_completed ? (
+              <Navigate to="/app/home" replace />
+            ) : (
+              <OnboardingPage />
+            )
           }
         />
         <Route path="/app/home" element={<Guard><HomePage /></Guard>} />
@@ -116,12 +128,14 @@ function RootGate() {
   }
   if (me?.onboarding_completed) return <Navigate to="/app/home" replace />;
   if (me) return <Navigate to="/onboarding" replace />;
+  if (!isInsideTelegram()) return <MarketingPage />;
   return <WelcomePage />;
 }
 
 function Guard({ children }: { children: React.ReactNode }) {
   const me = useStore((s) => s.me);
   const location = useLocation();
+  if (!isInsideTelegram()) return <Navigate to="/" replace />;
   if (!me) {
     rememberPath(location.pathname, location.search);
     return <Navigate to="/" />;
