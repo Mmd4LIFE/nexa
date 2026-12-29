@@ -152,7 +152,7 @@ export function ChatComposer({
       <button
         type="submit"
         disabled={disabled || !value.trim()}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-bronze-500 text-ink-950 disabled:opacity-30"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-bronze-500 text-white disabled:opacity-30"
         aria-label="Send"
       >
         <Send size={18} />
@@ -183,12 +183,12 @@ export function MessageBubbles({ messages }: { messages: BubbleMsg[] }) {
         <div
           className={`max-w-[82%] px-3 py-1.5 text-[15px] leading-snug ${
             m.mine
-              ? `bg-bronze-500 text-ink-950 ${sameNext ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-br-sm"}`
+              ? `bg-bronze-500 text-white ${sameNext ? "rounded-2xl rounded-br-md" : "rounded-2xl rounded-br-sm"}`
               : `bg-[#182533] text-sand-50 ${sameNext ? "rounded-2xl rounded-bl-md" : "rounded-2xl rounded-bl-sm"}`
           } ${m.pending ? "opacity-70" : ""}`}
         >
           <span className="whitespace-pre-wrap break-words">{m.body}</span>
-          <span className={`ml-2 inline-block translate-y-0.5 text-[10px] ${m.mine ? "text-ink-950/55" : "text-white/35"}`}>
+          <span className={`ml-2 inline-block translate-y-0.5 text-[10px] ${m.mine ? "text-white/70" : "text-white/35"}`}>
             {formatClock(new Date(m.created_at))}
           </span>
         </div>

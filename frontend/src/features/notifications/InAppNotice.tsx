@@ -125,7 +125,7 @@ export function InAppNotice() {
           if (href) navigate(href);
         }}
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-bronze-500 text-[13px] font-semibold text-ink-950">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-bronze-500 text-[13px] font-semibold text-white">
           {(notice.title || "N").slice(0, 1)}
         </div>
         <div className="min-w-0 flex-1 leading-tight">

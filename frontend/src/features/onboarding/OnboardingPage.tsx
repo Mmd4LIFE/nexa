@@ -167,7 +167,7 @@ export function OnboardingPage() {
           <div className="mt-8 flex flex-col items-center">
             <label className="relative cursor-pointer">
               <Avatar src={photoUrl} name={form.public_name} className="h-28 w-28 text-3xl ring-2 ring-bronze-500/40" />
-              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-bronze-500 text-ink-950">
+              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-bronze-500 text-white">
                 <Camera size={14} />
               </span>
               <input
@@ -197,7 +197,7 @@ export function OnboardingPage() {
                 <button
                   key={item.id}
                   onClick={() => setForm({ ...form, gender: form.gender === item.id ? "" : item.id })}
-                  className={`rounded-full px-3 py-1.5 text-xs ${form.gender === item.id ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/70"}`}
+                  className={`rounded-full px-3 py-1.5 text-xs ${form.gender === item.id ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/70"}`}
                 >
                   {item.label}
                 </button>
@@ -235,7 +235,7 @@ export function OnboardingPage() {
                 <button
                   key={item.id}
                   onClick={() => setSelected((cur) => (on ? cur.filter((id) => id !== item.id) : cur.length >= 12 ? cur : [...cur, item.id]))}
-                  className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/70"}`}
+                  className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/70"}`}
                 >
                   {item.label}
                 </button>
@@ -259,7 +259,7 @@ export function OnboardingPage() {
                       intentions: on ? form.intentions.filter((x) => x !== item.id) : [...form.intentions, item.id],
                     })
                   }
-                  className={`rounded-full px-4 py-2 text-sm ${on ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/70"}`}
+                  className={`rounded-full px-4 py-2 text-sm ${on ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/70"}`}
                 >
                   {item.label}
                 </button>

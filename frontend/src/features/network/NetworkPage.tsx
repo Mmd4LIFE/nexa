@@ -37,7 +37,7 @@ export function NetworkPage() {
       <h1 className="font-display text-3xl">Your circle</h1>
       <div className="mt-4 flex gap-2">
         {(["connections", "in", "out"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1 text-sm ${tab === t ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1 text-sm ${tab === t ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/60"}`}>
             {t === "connections" ? "Connections" : t === "in" ? "Incoming" : "Outgoing"}
           </button>
         ))}

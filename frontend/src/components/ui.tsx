@@ -10,7 +10,7 @@ export function Button({
     <button
       className={cn(
         "inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold tracking-[-0.01em] transition disabled:opacity-40",
-        variant === "primary" && "bg-bronze-500 text-ink-950 hover:bg-bronze-400",
+        variant === "primary" && "bg-bronze-500 text-white hover:bg-bronze-600",
         variant === "ghost" && "border border-white/10 bg-white/5 text-sand-50 hover:bg-white/10",
         variant === "soft" && "bg-sage-500/20 text-sage-400 hover:bg-sage-500/30",
         variant === "danger" && "bg-red-500/20 text-red-300 hover:bg-red-500/30",

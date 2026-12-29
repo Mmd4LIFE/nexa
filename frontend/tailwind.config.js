@@ -6,29 +6,31 @@ export default {
     extend: {
       colors: {
         ink: {
-          950: "#07080C",
-          900: "#0E1016",
-          800: "#161922",
-          700: "#222733",
+          950: "#0B0914",
+          900: "#13101C",
+          800: "#1B1728",
+          700: "#272236",
         },
         sand: {
-          50: "#F4EFE8",
-          100: "#E7E0D4",
-          200: "#CFC4B2",
+          50: "#F7F5FF",
+          100: "#E8E4F5",
+          200: "#C9C2DC",
         },
         bronze: {
-          400: "#E8B07A",
-          500: "#D4925A",
-          600: "#B5743F",
+          400: "#B9A8FF",
+          500: "#6C4CE3",
+          600: "#5638C4",
         },
         sage: {
-          400: "#8FB5AB",
-          500: "#6F9A90",
+          400: "#FF7885",
+          500: "#FF7885",
         },
       },
       fontFamily: {
-        display: ["Newsreader", "serif"],
-        sans: ["Manrope", "system-ui", "sans-serif"],
+        display: ["Inter", "Estedad", "Vazirmatn", "sans-serif"],
+        sans: ["Inter", "Vazirmatn", "sans-serif"],
+        fa: ["Vazirmatn", "sans-serif"],
+        "fa-display": ["Estedad", "Vazirmatn", "sans-serif"],
       },
       boxShadow: {
         card: "0 18px 50px rgba(0,0,0,0.28)",

@@ -109,7 +109,7 @@ export function EditProfilePage() {
       <div className="mt-6 flex flex-col items-center">
         <label className="relative cursor-pointer">
           <Avatar src={profile.photo_url} name={profile.public_name} className="h-24 w-24 text-3xl ring-2 ring-bronze-500/40" />
-          <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-bronze-500 text-ink-950">
+          <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-bronze-500 text-white">
             <Camera size={14} />
           </span>
           <input
@@ -164,7 +164,7 @@ export function EditProfilePage() {
                 key={id}
                 type="button"
                 onClick={() => setForm({ ...form, gender: form.gender === id ? "" : id })}
-                className={`rounded-full px-3 py-1.5 text-xs ${form.gender === id ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}
+                className={`rounded-full px-3 py-1.5 text-xs ${form.gender === id ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/60"}`}
               >
                 {label}
               </button>
@@ -184,7 +184,7 @@ export function EditProfilePage() {
                 onClick={() =>
                   setSelected((cur) => (on ? cur.filter((id) => id !== item.id) : cur.length >= 12 ? cur : [...cur, item.id]))
                 }
-                className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}
+                className={`rounded-full px-3 py-1.5 text-xs ${on ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/60"}`}
               >
                 {item.label}
               </button>

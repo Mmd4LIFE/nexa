@@ -167,7 +167,7 @@ function BottomNav() {
             <span className="relative">
               <item.icon size={20} />
               {item.badge ? (
-                <span className="absolute -right-2 -top-1 min-w-4 rounded-full bg-bronze-500 px-1 text-center text-[9px] font-medium leading-4 text-ink-950">
+                <span className="absolute -right-2 -top-1 min-w-4 rounded-full bg-bronze-500 px-1 text-center text-[9px] font-medium leading-4 text-white">
                   {item.badge > 9 ? "9+" : item.badge}
                 </span>
               ) : null}

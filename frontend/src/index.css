@@ -11,7 +11,7 @@ html,
 body,
 #root {
   min-height: 100%;
-  background: #07080c;
+  background: #0b0914;
 }
 
 html {
@@ -21,6 +21,21 @@ html {
 
 body {
   padding-top: var(--tg-safe-top);
+  font-family: Inter, Vazirmatn, sans-serif;
+}
+
+.font-display {
+  font-family: Inter, Estedad, Vazirmatn, sans-serif;
+}
+
+html[lang="fa"] body,
+html[lang="fa-IR"] body {
+  font-family: Vazirmatn, Inter, sans-serif;
+}
+
+html[lang="fa"] .font-display,
+html[lang="fa-IR"] .font-display {
+  font-family: Estedad, Vazirmatn, sans-serif;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -32,7 +47,7 @@ body {
 }
 
 .card-photo {
-  background: radial-gradient(120% 80% at 50% 0%, #2a221c 0%, #0e1016 55%, #07080c 100%);
+  background: radial-gradient(120% 80% at 50% 0%, #2a2150 0%, #13101c 55%, #0b0914 100%);
 }
 
 .nexa-site {
@@ -41,9 +56,9 @@ body {
 
 .nexa-site-bg {
   background:
-    radial-gradient(900px 420px at 12% -10%, rgba(212, 146, 90, 0.18), transparent 55%),
-    radial-gradient(700px 380px at 90% 8%, rgba(111, 154, 144, 0.12), transparent 50%),
-    linear-gradient(180deg, #07080c 0%, #07080c 100%);
+    radial-gradient(900px 420px at 12% -10%, rgba(108, 76, 227, 0.28), transparent 55%),
+    radial-gradient(700px 380px at 90% 8%, rgba(255, 120, 133, 0.14), transparent 50%),
+    linear-gradient(180deg, #0b0914 0%, #0b0914 100%);
 }
 
 @media (max-width: 767px) {

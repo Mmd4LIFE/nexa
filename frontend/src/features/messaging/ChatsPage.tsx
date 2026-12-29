@@ -48,10 +48,10 @@ export function ChatsPage() {
         <p className="text-xs uppercase tracking-[0.2em] text-bronze-400">Chats</p>
         <h1 className="font-display text-3xl">Private conversations</h1>
         <div className="mt-4 flex gap-2">
-          <button onClick={() => setTab("normal")} className={`rounded-full px-3 py-1 text-sm ${tab === "normal" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
+          <button onClick={() => setTab("normal")} className={`rounded-full px-3 py-1 text-sm ${tab === "normal" ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/60"}`}>
             Normal
           </button>
-          <button onClick={() => setTab("anonymous")} className={`rounded-full px-3 py-1 text-sm ${tab === "anonymous" ? "bg-bronze-500 text-ink-950" : "bg-ink-800 text-white/60"}`}>
+          <button onClick={() => setTab("anonymous")} className={`rounded-full px-3 py-1 text-sm ${tab === "anonymous" ? "bg-bronze-500 text-white" : "bg-ink-800 text-white/60"}`}>
             Anonymous
           </button>
         </div>
@@ -75,7 +75,7 @@ export function ChatsPage() {
                       {c.last_message ? `${mine ? "You: " : ""}${c.last_message.body}` : "No messages yet"}
                     </p>
                     {c.unread_count > 0 && (
-                      <span className="min-w-5 rounded-full bg-bronze-500 px-1.5 text-center text-[11px] font-medium text-ink-950">
+                      <span className="min-w-5 rounded-full bg-bronze-500 px-1.5 text-center text-[11px] font-medium text-white">
                         {c.unread_count}
                       </span>
                     )}
@@ -104,7 +104,7 @@ export function ChatsPage() {
                     {s.last_message ? `${s.from_visitor === false ? "You: " : ""}${s.last_message}` : "No messages yet"}
                   </p>
                   {s.unread_count > 0 && (
-                    <span className="min-w-5 rounded-full bg-bronze-500 px-1.5 text-center text-[11px] font-medium text-ink-950">
+                    <span className="min-w-5 rounded-full bg-bronze-500 px-1.5 text-center text-[11px] font-medium text-white">
                       {s.unread_count}
                     </span>
                   )}

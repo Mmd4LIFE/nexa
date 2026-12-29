@@ -85,7 +85,7 @@ export function MarketingPage() {
             href={BOT_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-bronze-500 px-4 py-2 text-sm font-medium text-ink-950 hover:bg-bronze-400"
+            className="inline-flex items-center gap-2 rounded-full bg-bronze-500 px-4 py-2 text-sm font-medium text-white hover:bg-bronze-600"
           >
             Open Telegram
             <ArrowRight size={16} />
@@ -113,7 +113,7 @@ export function MarketingPage() {
                 href={BOT_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-bronze-500 px-6 py-3.5 text-sm font-medium text-ink-950 hover:bg-bronze-400"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-bronze-500 px-6 py-3.5 text-sm font-medium text-white hover:bg-bronze-600"
               >
                 Start @{BOT_USERNAME}
                 <ArrowRight size={16} />
@@ -194,7 +194,7 @@ export function MarketingPage() {
                   href={BOT_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center rounded-full bg-bronze-500 px-5 py-3 text-sm font-medium text-ink-950 hover:bg-bronze-400"
+                  className="inline-flex items-center justify-center rounded-full bg-bronze-500 px-5 py-3 text-sm font-medium text-white hover:bg-bronze-600"
                 >
                   Start the bot
                 </a>
@@ -243,7 +243,7 @@ export function MarketingPage() {
                 href={BOT_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-bronze-500 px-6 py-3.5 text-sm font-medium text-ink-950 hover:bg-bronze-400"
+                className="inline-flex items-center gap-2 rounded-full bg-bronze-500 px-6 py-3.5 text-sm font-medium text-white hover:bg-bronze-600"
               >
                 Start @{BOT_USERNAME}
                 <ArrowRight size={16} />
@@ -275,7 +275,7 @@ export function MarketingPage() {
           href={BOT_URL}
           target="_blank"
           rel="noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-bronze-500 py-3.5 text-sm font-medium text-ink-950"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-bronze-500 py-3.5 text-sm font-medium text-white"
         >
           Start @{BOT_USERNAME}
           <ArrowRight size={16} />
@@ -309,7 +309,7 @@ function HeroPreview() {
             </div>
             <div className="mt-4 flex gap-2">
               <div className="flex-1 rounded-full border border-white/10 py-2.5 text-center text-sm text-white/60">Skip</div>
-              <div className="flex-1 rounded-full bg-bronze-500 py-2.5 text-center text-sm font-medium text-ink-950">Connect</div>
+              <div className="flex-1 rounded-full bg-bronze-500 py-2.5 text-center text-sm font-medium text-white">Connect</div>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2">
