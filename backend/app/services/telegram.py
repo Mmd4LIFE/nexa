@@ -158,6 +158,11 @@ async def _deliver_telegram_notice(
             return
         chat_id = user.telegram_user_id
 
+    from app.services.realtime import is_online
+
+    if await is_online(user_id):
+        return
+
     debounce_key = f"tgpush:{user_id}:{ntype.value}:{payload or '_'}"
     try:
         if not await rate_limit(debounce_key, 1, _DEBOUNCE_SECONDS):

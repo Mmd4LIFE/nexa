@@ -54,12 +54,43 @@ async def notify(
     body: str,
     payload: str | None = None,
 ) -> Notification:
-    item = Notification(user_id=user_id, type=ntype, title=title, body=body, payload=payload)
+    preview = " ".join((body or "").split())
+    if len(preview) > 48:
+        preview = preview[:48].rstrip() + "…"
+    item = Notification(user_id=user_id, type=ntype, title=title[:80], body=preview, payload=payload)
     db.add(item)
+    from app.services.realtime import publish_event
     from app.services.telegram import schedule_telegram_notice
 
-    schedule_telegram_notice(user_id, ntype, title, body, payload)
+    schedule_telegram_notice(user_id, ntype, title, preview, payload)
+    href = notice_path(ntype, payload)
+    await publish_event(
+        user_id,
+        {
+            "type": "notice",
+            "notice_type": ntype.value,
+            "title": title,
+            "body": preview,
+            "payload": payload,
+            "href": href,
+        },
+    )
     return item
+
+
+def notice_path(ntype: NotificationType, payload: str | None) -> str | None:
+    if ntype == NotificationType.NORMAL_MESSAGE and payload:
+        return f"/app/chats/{payload}"
+    if ntype in {
+        NotificationType.ANONYMOUS_MESSAGE,
+        NotificationType.ANONYMOUS_REPLY,
+        NotificationType.REVEAL_REQUEST,
+        NotificationType.REVEAL_ACCEPTED,
+    } and payload:
+        return f"/app/anonymous/{payload}"
+    if ntype in {NotificationType.CONNECTION_REQUEST, NotificationType.CONNECTION_ACCEPTED}:
+        return "/app/network"
+    return None
 
 
 def skip_cutoff(hours: int):

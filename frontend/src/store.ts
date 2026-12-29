@@ -6,6 +6,8 @@ type Store = {
   setMe: (me: Me | null) => void;
   booting: boolean;
   setBooting: (v: boolean) => void;
+  unread: number;
+  setUnread: (n: number) => void;
 };
 
 export const useStore = create<Store>((set) => ({
@@ -13,4 +15,6 @@ export const useStore = create<Store>((set) => ({
   setMe: (me) => set({ me }),
   booting: true,
   setBooting: (booting) => set({ booting }),
+  unread: 0,
+  setUnread: (unread) => set({ unread }),
 }));

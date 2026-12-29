@@ -107,7 +107,7 @@ async def send_message(db: AsyncSession, user: User, conversation_id: str, body:
         other_id,
         NotificationType.NORMAL_MESSAGE,
         user.public_name or "New message",
-        body[:140],
+        body[:48],
         payload=conv.id,
     )
     await db.commit()
@@ -139,7 +139,7 @@ async def send_bot_message(db: AsyncSession, bot: User, conversation_id: str, bo
         other_id,
         NotificationType.NORMAL_MESSAGE,
         bot.public_name or "New message",
-        body[:140],
+        body[:48],
         payload=conv.id,
     )
     await db.commit()

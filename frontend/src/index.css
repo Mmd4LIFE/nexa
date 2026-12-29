@@ -29,3 +29,25 @@ body {
 .card-photo {
   background: radial-gradient(120% 80% at 50% 0%, #2a2430 0%, #12141a 55%, #0b0c10 100%);
 }
+
+.nexa-notice {
+  opacity: 1;
+  animation: nexa-notice-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nexa-notice-in {
+  from {
+    transform: translateY(-10px);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexa-notice {
+    animation: none;
+  }
+}

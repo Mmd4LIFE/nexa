@@ -8,21 +8,53 @@ from fastapi import WebSocket
 from redis.asyncio import Redis
 
 from app.core.config import get_settings
+from app.core.redis import get_redis
 
 _local: dict[str, set[WebSocket]] = defaultdict(set)
 _relay_task: asyncio.Task | None = None
+_ONLINE_TTL = 90
+
+
+def _online_key(user_id: str) -> str:
+    return f"nexa:online:{user_id}"
+
+
+async def touch_online(user_id: str) -> None:
+    try:
+        await get_redis().set(_online_key(user_id), "1", ex=_ONLINE_TTL)
+    except Exception:
+        pass
+
+
+async def clear_online(user_id: str) -> None:
+    try:
+        await get_redis().delete(_online_key(user_id))
+    except Exception:
+        pass
+
+
+async def is_online(user_id: str) -> bool:
+    if _local.get(user_id):
+        return True
+    try:
+        return bool(await get_redis().exists(_online_key(user_id)))
+    except Exception:
+        return False
 
 
 async def register(user_id: str, ws: WebSocket) -> None:
     _local[user_id].add(ws)
+    await touch_online(user_id)
 
 
 async def unregister(user_id: str, ws: WebSocket) -> None:
     _local[user_id].discard(ws)
+    if not _local[user_id]:
+        await clear_online(user_id)
 
 
 async def publish_event(user_id: str, payload: dict) -> None:
-    message = json.dumps(payload)
+    message = json.dumps(payload, default=str)
     client = Redis.from_url(get_settings().redis_url, decode_responses=True)
     try:
         await client.publish(f"nexa:ws:{user_id}", message)

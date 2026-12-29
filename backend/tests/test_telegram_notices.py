@@ -1,4 +1,5 @@
 from app.models.enums import NotificationType
+from app.services.common import notice_path
 from app.services.telegram import compose_telegram_notice
 
 
@@ -41,3 +42,9 @@ def test_connection_request_copy():
     assert "connect" in text.lower()
     assert url == "https://t.me/nexadating_bot?startapp=network"
     assert button == "See request"
+
+
+def test_notice_paths():
+    assert notice_path(NotificationType.NORMAL_MESSAGE, "c1") == "/app/chats/c1"
+    assert notice_path(NotificationType.ANONYMOUS_MESSAGE, "s1") == "/app/anonymous/s1"
+    assert notice_path(NotificationType.CONNECTION_REQUEST, None) == "/app/network"

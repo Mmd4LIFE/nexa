@@ -22,14 +22,24 @@ type Anon = {
 
 export function ChatsPage() {
   const me = useStore((s) => s.me);
+  const setUnread = useStore((s) => s.setUnread);
   const [tab, setTab] = useState<"normal" | "anonymous">("normal");
   const [convs, setConvs] = useState<Conv[]>([]);
   const [anon, setAnon] = useState<Anon[]>([]);
 
   useEffect(() => {
-    api.get<{ conversations: Conv[] }>("/api/v1/conversations/").then((d) => setConvs(d.conversations));
-    api.get<{ sessions: Anon[] }>("/api/v1/anonymous/inbox").then((d) => setAnon(d.sessions));
-  }, []);
+    Promise.all([
+      api.get<{ conversations: Conv[] }>("/api/v1/conversations/"),
+      api.get<{ sessions: Anon[] }>("/api/v1/anonymous/inbox"),
+    ]).then(([c, a]) => {
+      setConvs(c.conversations);
+      setAnon(a.sessions);
+      setUnread(
+        c.conversations.reduce((sum, x) => sum + (x.unread_count || 0), 0) +
+          a.sessions.reduce((sum, x) => sum + (x.unread_count || 0), 0),
+      );
+    });
+  }, [setUnread]);
 
   return (
     <Screen className="px-0">

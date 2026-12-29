@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
@@ -12,7 +13,7 @@ from app.core.logging import setup_logging
 from app.core.redis import get_redis
 from app.db.session import SessionLocal, engine, get_db
 from app.services.identity import get_user_by_session
-from app.services.realtime import register, start_ws_relay, stop_ws_relay, unregister
+from app.services.realtime import register, start_ws_relay, stop_ws_relay, touch_online, unregister
 
 settings = get_settings()
 
@@ -91,7 +92,11 @@ async def websocket_endpoint(websocket: WebSocket, token: str | None = None):
     await register(user.id, websocket)
     try:
         while True:
-            await websocket.receive_text()
+            try:
+                await asyncio.wait_for(websocket.receive_text(), timeout=40)
+            except asyncio.TimeoutError:
+                await websocket.send_text('{"type":"pong"}')
+            await touch_online(user.id)
     except WebSocketDisconnect:
         pass
     finally:

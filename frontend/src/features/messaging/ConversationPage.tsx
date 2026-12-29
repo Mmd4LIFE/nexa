@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { api, getToken } from "@/lib/api";
+import { api } from "@/lib/api";
+import { subscribeRealtime } from "@/lib/realtime";
 import { haptic } from "@/lib/telegram";
 import { useStore } from "@/store";
 import {
@@ -115,14 +116,10 @@ export function ConversationPage() {
     loadLatest().catch(() => setLoading(false));
     api.post(`/api/v1/conversations/${id}/read`).catch(() => undefined);
 
-    const token = getToken();
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(token || "")}`);
-    ws.onmessage = (ev) => {
-      const data = JSON.parse(ev.data);
+    const unsub = subscribeRealtime((data) => {
       if (data.type === "message" && data.conversation_id === id && data.message) {
         if (data.message.sender_id === meIdRef.current) return;
-        merge([data.message], "append");
+        merge([data.message as Msg], "append");
         api.post(`/api/v1/conversations/${id}/read`).catch(() => undefined);
         if (stickToBottom.current) {
           requestAnimationFrame(() => scrollChatToBottom(listRef.current));
@@ -132,8 +129,8 @@ export function ConversationPage() {
         setTypingOn(true);
         window.setTimeout(() => setTypingOn(false), 4000);
       }
-    };
-    return () => ws.close();
+    });
+    return () => unsub();
   }, [id, loadLatest, merge]);
 
   function onScroll() {

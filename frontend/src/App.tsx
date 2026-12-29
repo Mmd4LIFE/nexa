@@ -16,6 +16,7 @@ import { NetworkPage } from "./features/network/NetworkPage";
 import { OnboardingPage } from "./features/onboarding/OnboardingPage";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { WelcomePage } from "./features/auth/WelcomePage";
+import { InAppNotice } from "./features/notifications/InAppNotice";
 import { cn } from "./lib/cn";
 
 export default function App() {
@@ -76,6 +77,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-ink-950">
+      {me?.onboarding_completed && <InAppNotice />}
       <Routes>
         <Route path="/" element={<RootGate />} />
         <Route
@@ -122,11 +124,12 @@ function Guard({ children }: { children: React.ReactNode }) {
 }
 
 function BottomNav() {
+  const unread = useStore((s) => s.unread);
   const items = [
     { to: "/app/home", label: "Home", icon: Home },
     { to: "/app/explore", label: "Explore", icon: Compass },
     { to: "/app/network", label: "Network", icon: Users },
-    { to: "/app/chats", label: "Chats", icon: MessageCircle },
+    { to: "/app/chats", label: "Chats", icon: MessageCircle, badge: unread },
     { to: "/app/profile", label: "Profile", icon: UserRound },
   ];
   return (
@@ -140,7 +143,14 @@ function BottomNav() {
               cn("flex flex-col items-center gap-1 px-3 py-1 text-[11px]", isActive ? "text-bronze-400" : "text-white/40")
             }
           >
-            <item.icon size={20} />
+            <span className="relative">
+              <item.icon size={20} />
+              {item.badge ? (
+                <span className="absolute -right-2 -top-1 min-w-4 rounded-full bg-bronze-500 px-1 text-center text-[9px] font-medium leading-4 text-ink-950">
+                  {item.badge > 9 ? "9+" : item.badge}
+                </span>
+              ) : null}
+            </span>
             {item.label}
           </NavLink>
         ))}

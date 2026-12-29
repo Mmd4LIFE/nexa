@@ -2,7 +2,8 @@ import { EyeOff, MoreVertical } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { api, getToken } from "@/lib/api";
+import { api } from "@/lib/api";
+import { subscribeRealtime } from "@/lib/realtime";
 import { haptic } from "@/lib/telegram";
 import {
   ChatBody,
@@ -51,16 +52,12 @@ export function AnonymousThread() {
     setMessages([]);
     load().catch(() => setLoading(false));
 
-    const token = getToken();
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(token || "")}`);
-    ws.onmessage = (ev) => {
-      const data = JSON.parse(ev.data);
+    const unsub = subscribeRealtime((data) => {
       if (data.type === "anonymous_message" && data.session_id === id && !sendingRef.current) {
         load().catch(() => undefined);
       }
-    };
-    return () => ws.close();
+    });
+    return () => unsub();
   }, [id, load]);
 
   async function send() {
